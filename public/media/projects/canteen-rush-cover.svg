@@ -1,0 +1,110 @@
+<svg width="800" height="500" viewBox="0 0 800 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGradCanteen" cx="50%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#141018"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </radialGradient>
+    <linearGradient id="crimsonBeamCanteen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF1E44"/>
+      <stop offset="50%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#FF1E44" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glowCanteen">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#bgGradCanteen)"/>
+  
+  <!-- Cyber Grid -->
+  <g stroke="#ffffff" stroke-opacity="0.03" stroke-width="1">
+    <line x1="0" y1="50" x2="800" y2="50"/>
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="250" x2="800" y2="250"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="350" x2="800" y2="350"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+    <line x1="0" y1="450" x2="800" y2="450"/>
+    <line x1="100" y1="0" x2="100" y2="500"/>
+    <line x1="200" y1="0" x2="200" y2="500"/>
+    <line x1="300" y1="0" x2="300" y2="500"/>
+    <line x1="400" y1="0" x2="400" y2="500"/>
+    <line x1="500" y1="0" x2="500" y2="500"/>
+    <line x1="600" y1="0" x2="600" y2="500"/>
+    <line x1="700" y1="0" x2="700" y2="500"/>
+  </g>
+
+  <!-- Top Laser Beam -->
+  <rect x="0" y="0" width="800" height="2.5" fill="url(#crimsonBeamCanteen)" filter="url(#glowCanteen)"/>
+
+  <!-- Top Telemetry Header -->
+  <g font-family="monospace" font-size="11" fill="#A1A1AA">
+    <circle cx="50" cy="45" r="4" fill="#FF1E44" filter="url(#glowCanteen)"/>
+    <text x="65" y="49" fill="#FF1E44" font-weight="bold">SYSTEM://CANTEEN_RUSH</text>
+    <text x="250" y="49" fill="#71717A">QUEUE_STATE_MACHINE · CONCURRENCY_LOCK</text>
+    <text x="750" y="49" text-anchor="end" fill="#10B981">LIVE_WS_CONNECTED ●</text>
+  </g>
+
+  <!-- Left: Live Order Dispatch HUD -->
+  <rect x="50" y="80" width="330" height="370" rx="14" fill="#0C0A0E" stroke="#FF1E44" stroke-width="1.5" stroke-opacity="0.4"/>
+  <rect x="50" y="80" width="330" height="40" rx="14" fill="#18131E" fill-opacity="0.8"/>
+  <text x="75" y="105" fill="#F8FAFC" font-family="sans-serif" font-weight="bold" font-size="13">Live Campus Order Stream</text>
+  <text x="360" y="105" text-anchor="end" fill="#FF1E44" font-family="monospace" font-size="10" font-weight="bold">SYNC: 12ms</text>
+
+  <!-- Order Ticket 1 (Active Kitchen Preparation) -->
+  <g transform="translate(70, 140)">
+    <rect width="290" height="65" rx="8" fill="#16121C" stroke="#FF1E44" stroke-width="1" stroke-opacity="0.6"/>
+    <text x="15" y="24" fill="#F8FAFC" font-family="monospace" font-size="12" font-weight="bold">ORDER #4082 · MEAL COMBO A</text>
+    <text x="15" y="45" fill="#A1A1AA" font-family="sans-serif" font-size="11">Student Token #14 · Kitchen Prep</text>
+    <rect x="215" y="14" width="60" height="20" rx="4" fill="#FF1E44" fill-opacity="0.2"/>
+    <text x="245" y="28" text-anchor="middle" fill="#FF1E44" font-family="monospace" font-size="9" font-weight="bold">IN QUEUE</text>
+  </g>
+
+  <!-- Order Ticket 2 (Ready for Pickup) -->
+  <g transform="translate(70, 220)">
+    <rect width="290" height="65" rx="8" fill="#16121C" stroke="#10B981" stroke-width="1" stroke-opacity="0.6"/>
+    <text x="15" y="24" fill="#F8FAFC" font-family="monospace" font-size="12" font-weight="bold">ORDER #4081 · CAFE EXPRESS</text>
+    <text x="15" y="45" fill="#A1A1AA" font-family="sans-serif" font-size="11">Student Token #13 · Counter Dispatch</text>
+    <rect x="215" y="14" width="60" height="20" rx="4" fill="#10B981" fill-opacity="0.2"/>
+    <text x="245" y="28" text-anchor="middle" fill="#10B981" font-family="monospace" font-size="9" font-weight="bold">READY</text>
+  </g>
+
+  <!-- Order Ticket 3 -->
+  <g transform="translate(70, 300)">
+    <rect width="290" height="65" rx="8" fill="#120F16" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+    <text x="15" y="24" fill="#71717A" font-family="monospace" font-size="12" font-weight="bold">ORDER #4080 · BEVERAGE PACK</text>
+    <text x="15" y="45" fill="#71717A" font-family="sans-serif" font-size="11">Completed · Picked Up</text>
+    <rect x="215" y="14" width="60" height="20" rx="4" fill="#ffffff" fill-opacity="0.06"/>
+    <text x="245" y="28" text-anchor="middle" fill="#71717A" font-family="monospace" font-size="9" font-weight="bold">DISPATCHED</text>
+  </g>
+
+  <!-- Right: Architecture Terminal -->
+  <rect x="410" y="80" width="340" height="370" rx="14" fill="#0A080D" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+  <rect x="410" y="80" width="340" height="40" rx="14" fill="#16121A"/>
+  <circle cx="435" cy="100" r="4.5" fill="#FF1E44"/>
+  <circle cx="450" cy="100" r="4.5" fill="#FB7185"/>
+  <circle cx="465" cy="100" r="4.5" fill="#10B981"/>
+  <text x="485" y="104" fill="#A1A1AA" font-family="monospace" font-size="11">express_queue_handler.ts</text>
+
+  <g transform="translate(430, 150)" font-family="monospace" font-size="11.5">
+    <text x="0" y="0" fill="#FF1E44">// Concurrent Queue Dispatch Engine</text>
+    <text x="0" y="24" fill="#FB7185">export const <tspan fill="#F8FAFC">processOrder</tspan> = async () =&gt; {</text>
+    <text x="15" y="48" fill="#A1A1AA">const lock = await redis.acquireLock(</text>
+    <text x="30" y="70" fill="#10B981">'canteen:peak:rush'</text>
+    <text x="15" y="92" fill="#A1A1AA">);</text>
+    <text x="15" y="120" fill="#FB7185">if <tspan fill="#A1A1AA">(lock.isValid) {</tspan></text>
+    <text x="30" y="144" fill="#A1A1AA">const token = queue.generateToken();</text>
+    <text x="30" y="168" fill="#FF1E44">await ws.broadcast('ORDER_CONFIRMED', {</text>
+    <text x="45" y="190" fill="#A1A1AA">token, waitTimeMs: 180000</text>
+    <text x="30" y="212" fill="#FF1E44">});</text>
+    <text x="15" y="234" fill="#A1A1AA">}</text>
+    <text x="0" y="258" fill="#FB7185">};</text>
+  </g>
+</svg>

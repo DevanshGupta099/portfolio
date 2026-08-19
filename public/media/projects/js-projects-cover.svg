@@ -1,0 +1,90 @@
+<svg width="800" height="500" viewBox="0 0 800 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGradJS" cx="50%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#181315"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </radialGradient>
+    <linearGradient id="laserJS" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF1E44"/>
+      <stop offset="50%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#FF1E44" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glowJS">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bgGradJS)"/>
+
+  <g stroke="#ffffff" stroke-opacity="0.03" stroke-width="1">
+    <line x1="0" y1="50" x2="800" y2="50"/>
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="250" x2="800" y2="250"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="350" x2="800" y2="350"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+  </g>
+
+  <rect x="0" y="0" width="800" height="2.5" fill="url(#laserJS)" filter="url(#glowJS)"/>
+
+  <!-- Top Telemetry Header -->
+  <g font-family="monospace" font-size="11" fill="#A1A1AA">
+    <circle cx="50" cy="45" r="4" fill="#FF1E44" filter="url(#glowJS)"/>
+    <text x="65" y="49" fill="#FF1E44" font-weight="bold">JAVASCRIPT_UTILITIES_COLLECTION</text>
+    <text x="350" y="49" fill="#71717A">MOVIE EXPLORER · ISSUE TRACKER · OPEN SOURCE</text>
+    <text x="750" y="49" text-anchor="end" fill="#10B981">GITHUB_SYNCED ●</text>
+  </g>
+
+  <!-- Container -->
+  <rect x="50" y="80" width="700" height="370" rx="14" fill="#0C0A0E" stroke="#FF1E44" stroke-width="1.5" stroke-opacity="0.35"/>
+  <rect x="50" y="80" width="700" height="40" rx="14" fill="#161218"/>
+  <circle cx="75" cy="100" r="4.5" fill="#FF1E44"/>
+  <circle cx="90" cy="100" r="4.5" fill="#FB7185"/>
+  <circle cx="105" cy="100" r="4.5" fill="#ffffff" fill-opacity="0.3"/>
+  <text x="130" y="104" fill="#F8FAFC" font-family="monospace" font-size="11">https://github.com/DevanshGupta099/Projects</text>
+
+  <!-- Left: Movie Explorer UI Wireframe -->
+  <g transform="translate(80, 150)">
+    <rect width="280" height="250" rx="10" fill="#141018" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+    <text x="15" y="30" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">Movie Discovery Engine</text>
+    <text x="15" y="48" fill="#FF1E44" font-family="monospace" font-size="10">REST API / FETCH ENGINE</text>
+    
+    <!-- Mini Movie Card 1 -->
+    <rect x="15" y="65" width="75" height="110" rx="6" fill="#201824" stroke="#FF1E44" stroke-width="1" stroke-opacity="0.4"/>
+    <rect x="100" y="65" width="75" height="110" rx="6" fill="#201824" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+    <rect x="185" y="65" width="75" height="110" rx="6" fill="#201824" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+
+    <text x="15" y="200" fill="#A1A1AA" font-family="monospace" font-size="10">Dynamic Search &amp; Rating Filter</text>
+    <rect x="15" y="215" width="250" height="20" rx="4" fill="#0A080D" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+    <text x="25" y="229" fill="#71717A" font-family="monospace" font-size="9">Search title or genre...</text>
+  </g>
+
+  <!-- Right: Issue Tracker Pipeline Wireframe -->
+  <g transform="translate(390, 150)">
+    <rect width="330" height="250" rx="10" fill="#141018" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+    <text x="20" y="30" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">Client-Side Issue Tracker</text>
+    <text x="20" y="48" fill="#10B981" font-family="monospace" font-size="10">LOCALSTORAGE PERSISTENCE</text>
+
+    <!-- Task 1 -->
+    <g transform="translate(20, 70)">
+      <rect width="290" height="45" rx="6" fill="#0C0A0E" stroke="#FF1E44" stroke-width="1" stroke-opacity="0.4"/>
+      <text x="12" y="20" fill="#F8FAFC" font-family="monospace" font-size="11" font-weight="bold">#01 Refactor API Cache Layer</text>
+      <text x="12" y="35" fill="#FF1E44" font-family="monospace" font-size="9">HIGH SEVERITY · IN PROGRESS</text>
+    </g>
+
+    <!-- Task 2 -->
+    <g transform="translate(20, 125)">
+      <rect width="290" height="45" rx="6" fill="#0C0A0E" stroke="#10B981" stroke-width="1" stroke-opacity="0.4"/>
+      <text x="12" y="20" fill="#F8FAFC" font-family="monospace" font-size="11" font-weight="bold">#02 Responsive Layout Patch</text>
+      <text x="12" y="35" fill="#10B981" font-family="monospace" font-size="9">CLOSED · DEPLOYED</text>
+    </g>
+
+    <text x="20" y="200" fill="#71717A" font-family="monospace" font-size="10">STACK: JavaScript · Bootstrap · LocalStorage · APIs</text>
+  </g>
+</svg>

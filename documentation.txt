@@ -1,0 +1,185 @@
+================================================================================
+                    DEVANSH GUPTA — PORTFOLIO WEBSITE
+                     TECHNICAL & PROJECT DOCUMENTATION
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+Developer: Devansh Gupta
+Role: Full-Stack Developer & Software Engineer
+Academic Background:
+  - Master of Computer Applications (MCA) — Christ University, Bangalore (2026 – Present)
+  - Bachelor of Computer Applications (BCA) — Amity University (2023 – 2026)
+Location: Bangalore & New Delhi, India
+
+Design Philosophy & Aesthetic:
+  - Theme: "Crimson Obsidian" (Precision Engineering & High-Tech Terminal Aesthetic)
+  - Palette:
+      * Base Background: #070709 (Deep Obsidian Void)
+      * Surface Panels:  #0E0C10 / #121016 (Translucent Dark Glassmorphism)
+      * Primary Accent:  #FF1E44 (Electric Crimson Red)
+      * Secondary Accent:#FB7185 (Rose / Soft Ruby)
+      * Text Main:       #F8FAFC (Pure White)
+      * Text Muted:      #CBD5E1 / #A1A1AA (High-Contrast Slate)
+      * Tag Highlights:  #FDA4AF / #FECDD3 (Soft Rose)
+
+
+2. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+Core Framework:
+  - Next.js 15 (App Router with Server Components & Client Components)
+  - React 19 / TypeScript 5 (Strict type-safety across all modules)
+
+Styling & UI Architecture:
+  - Tailwind CSS v4
+  - Custom Vanilla CSS Design System with Glassmorphism, Glow Filters, and Cyber Grids
+  - Responsive Breakpoints (Mobile, Tablet, Desktop, Ultra-wide)
+
+3D Graphics & Interactive Canvas:
+  - Three.js
+  - React Three Fiber (@react-three/fiber)
+  - React Three Drei (@react-three/drei)
+  - Custom rotating wireframe geometric quantum sculpture with key/fill/rim lighting
+  - Automatic WebGL detection and graceful static high-resolution fallback
+
+Animation & Motion Physics:
+  - Framer Motion (Page reveals, staggered entrances, layout morphing)
+  - GSAP (GreenSock Animation Platform) & ScrollTrigger (Smooth scroll & project rail)
+  - Custom Magnetic Button Physics (Magnetic pull on hover)
+  - Custom Smooth Cursor with interactive hover state triggers
+
+Data Fetching & APIs:
+  - Next.js Route Handlers (app/api/github-stats/route.ts)
+  - GitHub REST API live integration for dynamic repository statistics (Stars, Forks, Languages)
+  - Client-side data fetching with caching and revalidation
+
+
+3. SECTION-BY-SECTION ARCHITECTURE
+--------------------------------------------------------------------------------
+
+A. NAVIGATION HEADER (components/ui/Navigation.tsx)
+  - Sticky glassmorphism bar with dynamic blur and bottom glow on scroll.
+  - Live Digital Clock Pill showing real-time Indian Standard Time (IST HH:MM:SS) with an animated red beacon.
+  - Quick-jump navigation anchors (About, Skills, Projects, Certifications, Contact).
+  - External link to developer's Resume / CV.
+  - Magnetic CTA Button ("GET IN TOUCH").
+
+B. HERO SECTION (components/sections/HeroSection.tsx)
+  - High-impact editorial display with kinetic typography ("DEVANSH GUPTA").
+  - Live availability status pill ("AVAILABLE FOR OPPORTUNITIES") with animated audio-style equalizer bars.
+  - Interactive 3D Three.js canvas (HeroCanvas.tsx) featuring a rotating, reactive geometric core.
+  - Location and collaboration status tags (Bangalore & New Delhi, India).
+  - Live Metrics Bar displaying stats (Years of Experience, Projects Shipped, Technologies Mastered, Commit Activity).
+
+C. ABOUT ME & PROFILE SECTION (components/sections/AboutSection.tsx)
+  - Dynamic 3D Developer Avatar: Embedded auto-playing looping MP4 video (Create_3D_developer_avatar_202608190758.mp4) with poster fallback and ambient lighting.
+  - Bottom profile card with clean name and role hierarchy.
+  - Dual Academic Records:
+      * Master of Computer Applications (MCA) — Christ University, Bangalore (2026 – Present)
+      * Bachelor of Computer Applications (BCA) — Amity University (2023 – 2026)
+  - Technical Pillars:
+      * Frontend Engineering & UI Systems
+      * System Architecture & Distributed Backend
+      * Applied AI & Machine Learning Integration
+
+D. LANGUAGES & TECHNICAL STACK (components/sections/SkillsSection.tsx)
+  - Three Core Engineering Discipline Cards (Frontend, Backend, Applied AI) with focus tags.
+  - Interactive Filter Tabs: All, Programming Languages, Frontend, Backend, Databases, Applied AI, DevOps.
+  - Categorized Skill Cards with proficiency tier indicators (Core, Advanced, Production) and high-contrast soft rose tags for enhanced readability.
+
+E. FEATURED PROJECTS SHOWCASE (components/sections/ProjectsRail.tsx & ProjectCard.tsx)
+  - Horizontal scroll-jacked rail driven by GSAP ScrollTrigger on desktop; responsive stacked scroll on mobile.
+  - Real cover images for all projects with high-resolution visual previews.
+  - Live GitHub Stats Badge: Automatically queries GitHub REST API to display real-time stars and fork counts.
+  - Showcase Projects:
+      1. AI Answer Script Grader (Flagship): Dual-model LLM grading pipeline (Gemini + Grok) with OCR line citations and PyMuPDF coordinate annotation.
+      2. Canteen Rush: High-concurrency campus canteen ordering engine with live queue synchronization.
+      3. Drone Vision (UG Major Project): Fine-tuned YOLO11s computer vision pipeline for real-time 1080p aerial object detection.
+      4. SuperTrust Internship Projects: Production showcase websites for enterprise real estate and tourism brands.
+      5. JS Project Collection: Client-side web apps, task issue trackers, and API movie discovery tools.
+
+F. CERTIFICATIONS & CREDENTIALS (components/sections/AchievementsSection.tsx)
+  - Official Transparent Brand Logos:
+      * Google Cybersecurity Professional Certificate (Google official logo)
+      * IBM Full Stack Software Developer Professional Certificate (IBM official logo)
+  - Direct external verification links to credential verification pages.
+  - Validated skill checklists per certification.
+
+G. CONTACT & DISPATCH SECTION (components/sections/ContactSection.tsx)
+  - Direct communication cards with quick-access links to Email, LinkedIn, GitHub, and Location metadata.
+  - "SEND A MESSAGE" Form:
+      * Fields: Full Name (*), Email Address (*), Subject / Topic, Message Payload (*).
+      * High-contrast design: Elevated dark surface (#121016), light slate placeholders (#94A3B8), bold white labels (#F1F5F9).
+      * Real-time client-side validation with soft rose error messages.
+      * Interactive loading state and successful submission confirmation screen.
+
+
+4. PROJECT DIRECTORY STRUCTURE
+--------------------------------------------------------------------------------
+PORTFOLIO/
+├── app/
+│   ├── api/
+│   │   └── github-stats/
+│   │       └── route.ts          # GitHub REST API Route Handler
+│   ├── globals.css               # Design system tokens, utilities & themes
+│   ├── layout.tsx                # Root layout with fonts, metadata, Lenis & Cursor
+│   └── page.tsx                  # Single-page application assembly
+├── components/
+│   ├── 3d/
+│   │   ├── GeometricSignal.tsx   # Three.js 3D mesh geometry & shaders
+│   │   └── HeroCanvas.tsx        # R3F Canvas wrapper with WebGL detection
+│   ├── sections/
+│   │   ├── HeroSection.tsx       # Hero banner with kinetic typography
+│   │   ├── AboutSection.tsx      # Bio, dynamic video avatar & education
+│   │   ├── SkillsSection.tsx     # Tabbed tech stack & discipline cards
+│   │   ├── ProjectsRail.tsx      # GSAP horizontal projects showcase
+│   │   ├── ProjectCard.tsx       # Individual project card with 3D tilt & live stats
+│   │   ├── AchievementsSection.tsx # Google & IBM certifications with logos
+│   │   └── ContactSection.tsx    # High-contrast contact form & channels
+│   └── ui/
+│       ├── CustomCursor.tsx      # Smooth lagging cursor follower
+│       ├── Icons.tsx             # Brand & social vector icons
+│       ├── MagneticButton.tsx    # GSAP physics-based hover pull button
+│       ├── Navigation.tsx        # Header with live IST clock & navigation
+│       ├── NoiseOverlay.tsx      # Cinematic film-grain texture overlay
+│       └── SmoothScroll.tsx      # Lenis smooth inertia scroll provider
+├── lib/
+│   └── data/
+│       ├── achievements.ts       # Certifications & credential data
+│       ├── profile.ts            # Bio, contact, education & stats
+│       ├── projects.ts           # Project catalog & metadata
+│       └── skills.ts             # Skills, categories & focus areas
+├── public/
+│   └── media/
+│       ├── about-portrait.jpg    # Fallback portrait photograph
+│       ├── google-logo.webp      # Official Google brand logo
+│       ├── hero-poster.jpg       # 3D sculpture fallback frame
+│       ├── ibm-logo.jpg          # Official IBM brand logo
+│       ├── profile-avatar.mp4    # 3D Developer Avatar looping video
+│       └── projects/             # Real project cover images
+├── documentation.txt             # Complete technical & architectural documentation
+├── next.config.mjs               # Next.js configuration
+├── package.json                  # Dependencies & scripts
+├── postcss.config.mjs            # PostCSS configuration
+└── tsconfig.json                 # TypeScript compiler configuration
+
+
+5. RUNNING THE APPLICATION LOCALLY
+--------------------------------------------------------------------------------
+1. Install Dependencies:
+   npm install
+
+2. Start Development Server:
+   npm run dev
+
+3. Open in Browser:
+   http://localhost:3000
+
+4. Build for Production:
+   npm run build
+   npm start
+
+
+================================================================================
+                         END OF DOCUMENTATION
+================================================================================
