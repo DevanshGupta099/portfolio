@@ -6,14 +6,11 @@ import { Project } from "@/lib/data/projects";
 import { formatDate } from "@/lib/utils";
 import { ExternalLink, Star, GitFork, Sparkles } from "lucide-react";
 import { GithubIcon } from "@/components/ui/Icons";
-import useSWR from "swr";
 
 interface ProjectCardProps {
   project: Project;
   index: number;
 }
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export function ProjectCard({ project, index }: ProjectCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -21,14 +18,8 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const [rotateY, setRotateY] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Client-Side Live GitHub Stats Fetching
-  const { data: statsResponse } = useSWR(
-    `/api/github-stats?repo=${encodeURIComponent(project.repoName)}`,
-    fetcher,
-    { revalidateOnFocus: false, dedupingInterval: 60000 }
-  );
-
-  const stats = statsResponse?.data;
+  // Fast instant stats with zero network blocking
+  const stats = project.stats;
 
   // 3D Perspective Tilt
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

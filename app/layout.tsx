@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Syne, Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { ScreenLoader } from "@/components/ui/ScreenLoader";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
 import { Navigation } from "@/components/ui/Navigation";
@@ -11,6 +12,7 @@ const syne = Syne({
   weight: ["400", "600", "700", "800"],
   variable: "--font-syne",
   display: "swap",
+  preload: true,
 });
 
 const spaceGrotesk = Space_Grotesk({
@@ -18,6 +20,7 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
   variable: "--font-space",
   display: "swap",
+  preload: true,
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -25,6 +28,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
+  preload: true,
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -32,6 +36,7 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700"],
   variable: "--font-jetbrains",
   display: "swap",
+  preload: true,
 });
 
 export const viewport: Viewport = {
@@ -101,6 +106,7 @@ export default function RootLayout({
     >
       <body className="font-body bg-[#070709] text-[#F8FAFC] antialiased selection:bg-[#FF1E44] selection:text-[#FFFFFF] relative cyber-grid">
         <SmoothScrollProvider>
+          <ScreenLoader />
           <NoiseOverlay />
           {/* Ambient Crimson Gradient Auras */}
           <div

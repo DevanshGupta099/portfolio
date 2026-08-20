@@ -34,13 +34,16 @@ export function AboutSection() {
           <div className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden glass-panel border-white/[0.12] group shadow-2xl bg-[#0E0C10]">
             <video
               src="/media/profile-avatar.mp4"
-              poster="/media/about-portrait.jpg"
               autoPlay
               loop
               muted
               playsInline
+              preload="auto"
+              aria-label="Devansh Gupta Profile Video"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-700"
-            />
+            >
+              <track kind="captions" srcLang="en" label="No speech" default />
+            </video>
 
             {/* Crimson Ambient Light */}
             <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-[#FF1E44]/25 via-transparent to-transparent z-10 pointer-events-none" />

@@ -7,6 +7,7 @@ import { profile } from "@/lib/data/profile";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ArrowDownRight, ArrowUpRight, Terminal, MapPin, Sparkles, Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 // Dynamic import with ssr: false for R3F Canvas
 const HeroCanvas = dynamic(() => import("@/components/3d/HeroCanvas"), {
@@ -19,6 +20,7 @@ const HeroCanvas = dynamic(() => import("@/components/3d/HeroCanvas"), {
 });
 
 export function HeroSection() {
+  const { scrollTo } = useSmoothScroll();
   const nameParts = profile.name.toUpperCase().split(" "); // ["DEVANSH", "GUPTA"]
 
   const containerVariants: Variants = {
@@ -26,8 +28,8 @@ export function HeroSection() {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.12,
-        delayChildren: 0.15,
+        staggerChildren: 0.06,
+        delayChildren: 0.05,
       },
     },
   };
@@ -38,18 +40,18 @@ export function HeroSection() {
       y: "0%",
       opacity: 1,
       transition: {
-        duration: 0.9,
+        duration: 0.5,
         ease: [0.16, 1, 0.3, 1] as const,
       },
     },
   };
 
   const fadeUpVariants: Variants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0, y: 15 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
     },
   };
 
@@ -144,6 +146,11 @@ export function HeroSection() {
             <MagneticButton strength={0.3}>
               <a
                 href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("#projects", { offset: -70, duration: 1.3 });
+                  window.history.pushState(null, "", "#projects");
+                }}
                 data-cursor-text="Explore"
                 className="group relative flex items-center gap-3 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FF1E44] via-[#E11D48] to-[#9F1239] text-[#FFFFFF] font-mono text-xs sm:text-sm font-extrabold tracking-wider hover:shadow-[0_0_35px_rgba(255,30,68,0.6)] transition-all duration-300"
               >
@@ -155,6 +162,11 @@ export function HeroSection() {
             <MagneticButton strength={0.3}>
               <a
                 href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("#contact", { offset: -70, duration: 1.3 });
+                  window.history.pushState(null, "", "#contact");
+                }}
                 data-cursor-text="Connect"
                 className="group flex items-center gap-3 px-7 py-3.5 rounded-full glass-panel text-[#F8FAFC] font-mono text-xs sm:text-sm font-bold tracking-wider hover:border-[#FF1E44] hover:text-[#FF1E44] hover:shadow-[0_0_25px_rgba(255,30,68,0.25)] transition-all duration-300"
               >

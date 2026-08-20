@@ -50,7 +50,7 @@ export default function HeroCanvas() {
     <div className="relative w-full h-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] flex items-center justify-center">
       <Canvas
         camera={{ position: [0, 0, 6.8], fov: 40 }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         className="w-full h-full pointer-events-auto"
       >

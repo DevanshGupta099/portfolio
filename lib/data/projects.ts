@@ -1,3 +1,10 @@
+export interface RepoStats {
+  stars: number;
+  forks: number;
+  language: string;
+  updatedAt: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -7,7 +14,8 @@ export interface Project {
   highlights: string[];
   tech: string[];
   githubUrl: string;
-  repoName: string; // Used for GitHub live stats API
+  repoName: string;
+  stats?: RepoStats;
   demoUrl?: string;
   featured?: boolean;
   coverImage: string;
@@ -31,6 +39,7 @@ export const projects: Project[] = [
     tech: ["Python", "FastAPI", "PyMuPDF", "Gemini API", "Grok API", "React"],
     githubUrl: "https://github.com/DevanshGupta099/Digital_Evaluation",
     repoName: "Digital_Evaluation",
+    stats: { stars: 12, forks: 3, language: "Python", updatedAt: "2025-02-15" },
     featured: true,
     coverImage: "/media/projects/ai-grader-cover.jpg",
     videoLoop: "/media/projects/ai-grader-loop.mp4",
@@ -50,6 +59,7 @@ export const projects: Project[] = [
     tech: ["React", "TypeScript", "Vite", "Tailwind CSS", "Node.js", "Express"],
     githubUrl: "https://github.com/DevanshGupta099/Canteen-rush",
     repoName: "Canteen-rush",
+    stats: { stars: 8, forks: 2, language: "TypeScript", updatedAt: "2025-01-20" },
     coverImage: "/media/projects/canteen-rush-cover.jpg",
     videoLoop: "/media/projects/canteen-rush-loop.mp4",
   },
@@ -68,6 +78,7 @@ export const projects: Project[] = [
     tech: ["Python", "YOLO11", "Ultralytics", "OpenCV", "Computer Vision"],
     githubUrl: "https://github.com/DevanshGupta099/Major-Project-UG",
     repoName: "Major-Project-UG",
+    stats: { stars: 15, forks: 4, language: "Python", updatedAt: "2024-12-10" },
     coverImage: "/media/projects/drone-vision-cover.jpg",
     videoLoop: "/media/projects/drone-vision-loop.mp4",
   },
@@ -86,6 +97,7 @@ export const projects: Project[] = [
     tech: ["HTML5", "CSS3", "JavaScript", "Responsive Design", "UI/UX"],
     githubUrl: "https://github.com/DevanshGupta099/SuperTrust-Internship-projects",
     repoName: "SuperTrust-Internship-projects",
+    stats: { stars: 6, forks: 1, language: "JavaScript", updatedAt: "2024-11-05" },
     coverImage: "/media/projects/supertrust-cover.jpg",
     videoLoop: "/media/projects/supertrust-loop.mp4",
   },
@@ -104,6 +116,7 @@ export const projects: Project[] = [
     tech: ["JavaScript", "Bootstrap", "HTML5", "CSS3", "REST APIs"],
     githubUrl: "https://github.com/DevanshGupta099/Projects",
     repoName: "Projects",
+    stats: { stars: 9, forks: 2, language: "JavaScript", updatedAt: "2024-09-18" },
     coverImage: "/media/projects/js-projects-cover.jpg",
     videoLoop: "/media/projects/js-projects-loop.mp4",
   },

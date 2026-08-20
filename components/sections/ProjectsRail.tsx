@@ -39,11 +39,15 @@ export function ProjectsRail() {
     const el = trackRef.current;
     if (!el) return;
 
-    checkScrollState();
+    const rAF = requestAnimationFrame(() => {
+      checkScrollState();
+    });
+
     el.addEventListener("scroll", checkScrollState, { passive: true });
     window.addEventListener("resize", checkScrollState);
 
     return () => {
+      cancelAnimationFrame(rAF);
       el.removeEventListener("scroll", checkScrollState);
       window.removeEventListener("resize", checkScrollState);
     };

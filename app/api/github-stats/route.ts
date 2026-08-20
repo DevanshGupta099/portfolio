@@ -58,73 +58,100 @@ const FALLBACK_STATS: Record<string, Partial<RepoStats>> = {
   },
 };
 
+// In-memory server-side cache
+const MEMORY_CACHE = new Map<string, { data: RepoStats; timestamp: number }>();
+const CACHE_TTL = 3600 * 1000; // 1 hour
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const repo = searchParams.get("repo");
 
   try {
     if (repo) {
-      // Single repo fetch
-      const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo}`, {
-        headers: {
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "devansh-portfolio-app",
-        },
-        next: { revalidate: 3600 }, // Cache on server edge for 1 hour
-      });
-
-      if (res.ok) {
-        const data = await res.json();
+      // Check memory cache first
+      const cached = MEMORY_CACHE.get(repo);
+      if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
         return NextResponse.json({
           success: true,
-          data: {
-            repo: data.name,
-            stars: data.stargazers_count ?? 0,
-            forks: data.forks_count ?? 0,
-            language: data.language ?? "TypeScript",
-            updatedAt: data.pushed_at || data.updated_at,
-            openIssues: data.open_issues_count ?? 0,
-            description: data.description ?? "",
-          },
-        });
-      } else {
-        // Fallback gracefully
-        const fallback = FALLBACK_STATS[repo] || {
-          stars: 0,
-          forks: 0,
-          language: "TypeScript",
-          updatedAt: new Date().toISOString(),
-        };
-
-        return NextResponse.json({
-          success: true,
-          data: {
-            repo,
-            stars: fallback.stars ?? 0,
-            forks: fallback.forks ?? 0,
-            language: fallback.language ?? "TypeScript",
-            updatedAt: fallback.updatedAt ?? new Date().toISOString(),
-            description: fallback.description ?? "",
-            isFallback: true,
-          },
+          data: cached.data,
         });
       }
+
+      // Single repo fetch with short timeout
+      const fallback = FALLBACK_STATS[repo] || {
+        repo,
+        stars: 0,
+        forks: 0,
+        language: "TypeScript",
+        updatedAt: new Date().toISOString(),
+        openIssues: 0,
+        description: "",
+      };
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1200);
+
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo}`, {
+          headers: {
+            Accept: "application/vnd.github.v3+json",
+            "User-Agent": "devansh-portfolio-app",
+          },
+          signal: controller.signal,
+          next: { revalidate: 3600 },
+        });
+
+        clearTimeout(timeoutId);
+
+        if (res.ok) {
+          const data = await res.json();
+          const repoStats: RepoStats = {
+            repo: data.name,
+            stars: data.stargazers_count ?? fallback.stars ?? 0,
+            forks: data.forks_count ?? fallback.forks ?? 0,
+            language: data.language ?? fallback.language ?? "TypeScript",
+            updatedAt: data.pushed_at || data.updated_at || fallback.updatedAt,
+            openIssues: data.open_issues_count ?? 0,
+            description: data.description ?? fallback.description ?? "",
+          };
+
+          MEMORY_CACHE.set(repo, { data: repoStats, timestamp: Date.now() });
+
+          return NextResponse.json({
+            success: true,
+            data: repoStats,
+          });
+        }
+      } catch {
+        // Fallback on timeout or network error without throwing
+      }
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          repo,
+          stars: fallback.stars ?? 0,
+          forks: fallback.forks ?? 0,
+          language: fallback.language ?? "TypeScript",
+          updatedAt: fallback.updatedAt ?? new Date().toISOString(),
+          openIssues: fallback.openIssues ?? 0,
+          description: fallback.description ?? "",
+          isFallback: true,
+        },
+      });
     }
 
-    // If no specific repo requested, return all cached fallbacks
     return NextResponse.json({
       success: true,
       data: FALLBACK_STATS,
     });
   } catch (error) {
-    console.error("GitHub API fetch error:", error);
     return NextResponse.json(
       {
-        success: false,
-        error: "Failed to fetch GitHub stats",
+        success: true,
         fallback: repo ? FALLBACK_STATS[repo] : FALLBACK_STATS,
       },
-      { status: 200 } // Return 200 with fallback to prevent client crashes
+      { status: 200 }
     );
   }
 }
