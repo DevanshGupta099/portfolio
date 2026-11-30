@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-display), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-kanji: var(--font-kanji), "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+:root,
+[data-theme="paper"] {
+  /* Required archival newsprint paper palette */
+  --bg-paper: #F4F1EA;
+  --bg-panel: #FAF8F3;
+  --ink-primary: #111111;
+  --ink-secondary: #52504B;
+  --border-ink: rgba(17, 17, 17, 0.16);
+  --accent-vermilion: #C83E2B;
+  --accent-live: #16A34A;
+
+  /* Extended manga-editorial surface & motion tokens */
+  --paper-alt: #EAE5D9;
+  --ink-on-accent: #FAF8F3;
+  --gutter: clamp(1.25rem, 4vw, 3.75rem);
+  --bar-h: 4rem;
+  --rule: 1px;
+
+  /* 24fps manga/anime frame pacing (2, 6, and 12 frames) */
+  --f2: 83ms;
+  --f6: 0.25s;
+  --f12: 0.5s;
+  --ease-slam: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Optional secondary paper/ink print themes matching Volume 01 edition palettes */
+[data-theme="blood"] {
+  --bg-paper: #ECE7DC;
+  --bg-panel: #F5F1E8;
+  --paper-alt: #DFD9CB;
+  --ink-primary: #0A0A0A;
+  --ink-secondary: #5C5850;
+  --border-ink: rgba(10, 10, 10, 0.18);
+  --accent-vermilion: #B4101C;
+  --ink-on-accent: #F6F1E6;
+}
+
+[data-theme="aged"] {
+  --bg-paper: #E3D5B8;
+  --bg-panel: #EFE4CC;
+  --paper-alt: #D4C4A3;
+  --ink-primary: #17110B;
+  --ink-secondary: #584C37;
+  --border-ink: rgba(23, 17, 11, 0.2);
+  --accent-vermilion: #932517;
+  --ink-on-accent: #F4E9D2;
+}
+
+[data-theme="indigo"] {
+  --bg-paper: #E9E6DD;
+  --bg-panel: #F4F2EB;
+  --paper-alt: #D9D5CA;
+  --ink-primary: #0B0C12;
+  --ink-secondary: #585962;
+  --border-ink: rgba(11, 12, 18, 0.18);
+  --accent-vermilion: #1F3FAE;
+  --ink-on-accent: #EEF0FB;
+}
+
+[data-theme="moss"] {
+  --bg-paper: #E7E4D6;
+  --bg-panel: #F2F0E6;
+  --paper-alt: #D6D3C1;
+  --ink-primary: #0D100C;
+  --ink-secondary: #585B4F;
+  --border-ink: rgba(13, 16, 12, 0.18);
+  --accent-vermilion: #33603B;
+  --ink-on-accent: #EEF3E6;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    scroll-padding-top: var(--bar-h);
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent-vermilion);
+    color: var(--ink-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-vermilion);
+    outline-offset: 3px;
+  }
+}
+
+/* ==========================================================================
+   Typography Role Helpers
+   ========================================================================== */
+.font-display-manga {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+  line-height: 0.94;
+}
+
+.font-label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.font-serif-quote {
+  font-family: var(--font-serif);
+  letter-spacing: -0.005em;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.font-kanji-stamp {
+  font-family: var(--font-kanji);
+  font-weight: 700;
+}
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.012em) var(--ink-primary);
+}
+
+.on-ink .outline-text {
+  -webkit-text-stroke-color: var(--bg-paper);
+}
+
+/* ==========================================================================
+   Manga Panels & Editorial Borders
+   ========================================================================== */
+.manga-panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-ink);
+  transition:
+    border-color var(--f6) var(--ease-slam),
+    background-color var(--f6) var(--ease-slam),
+    transform var(--f6) var(--ease-slam);
+}
+
+.manga-panel:hover {
+  border-color: var(--ink-primary);
+}
+
+.manga-panel-hard {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--ink-primary);
+}
+
+.manga-hairline {
+  border-color: var(--border-ink);
+}
+
+.manga-divider {
+  height: 1px;
+  background-color: var(--border-ink);
+  width: 100%;
+}
+
+/* ==========================================================================
+   Thermal Receipt Cards & Dashed Dividers
+   ========================================================================== */
+.receipt-card {
+  position: relative;
+  background-color: var(--bg-panel);
+  border: 1px dashed var(--ink-primary);
+  --receipt-tooth: 12px;
+}
+
+.receipt-rule {
+  border-bottom: 1px dashed var(--border-ink);
+}
+
+.receipt-card--serrated {
+  border: 2px solid var(--ink-primary);
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0);
+  mask-image:
+    linear-gradient(#000, #000),
+    conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0);
+  -webkit-mask-size:
+    100% calc(100% - var(--receipt-tooth) / 2),
+    var(--receipt-tooth) calc(var(--receipt-tooth) / 2);
+  mask-size:
+    100% calc(100% - var(--receipt-tooth) / 2),
+    var(--receipt-tooth) calc(var(--receipt-tooth) / 2);
+  -webkit-mask-position: 0 0, 0 100%;
+  mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+}
+
+/* ==========================================================================
+   Surface Contexts & Halftone / Paper Texture
+   ========================================================================== */
+.on-paper {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+}
+
+.on-panel {
+  background-color: var(--bg-panel);
+  color: var(--ink-primary);
+}
+
+.on-ink {
+  background-color: var(--ink-primary);
+  color: var(--bg-paper);
+}
+
+.on-accent {
+  background-color: var(--accent-vermilion);
+  color: var(--ink-on-accent);
+}
+
+.halftone-screen {
+  --dot-size: 9px;
+  background: radial-gradient(
+      circle at 50% 50%,
+      currentColor 0 34%,
+      transparent 36%
+    )
+    0 0 / var(--dot-size) var(--dot-size);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Infinite Horizontal Marquees & Motion-Off Guardrails
+   ========================================================================== */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: inline-flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-left 42s linear infinite;
+}
+
+.animate-marquee-right {
+  display: inline-flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-right 50s linear infinite;
+}
+
+/* Pause marquees and neutralize transitions when Motion Off is toggled */
+html[data-motion="off"] [data-preloader] {
+  display: none !important;
+}
+
+html[data-motion="off"] .animate-marquee-left,
+html[data-motion="off"] .animate-marquee-right,
+html[data-motion="off"] [data-marquee] {
+  animation-play-state: paused !important;
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.001ms !important;
+  animation-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation-play-state: paused;
+  }
+}
+
+/* Sticky stacking deck spacing for Chapter 03 */
+.stack-layer-sticky {
+  position: sticky;
+  top: calc(4.75rem + var(--stack-i, 0) * 1.25rem);
+}
+
+@media (min-width: 768px) {
+  .stack-layer-sticky {
+    top: calc(5.5rem + var(--stack-i, 0) * 1.75rem);
+  }
+}
+
+@media (max-height: 620px) {
+  .stack-layer-sticky {
+    position: relative;
+    top: auto;
+  }
+}
