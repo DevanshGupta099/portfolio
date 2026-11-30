@@ -11,6 +11,8 @@ import { LenisProvider } from "@/components/core/LenisProvider";
 import { WebGLCanvas } from "@/components/core/WebGLCanvas";
 import { Preloader } from "@/components/core/Preloader";
 import { Header } from "@/components/layout/Header";
+import { SITE_URL } from "@/lib/site";
+import { portfolioData } from "@/data/portfolio";
 import "./globals.css";
 
 const anton = Anton({
@@ -57,7 +59,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://devanshgupta.dev"),
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
   title: "Devansh Gupta — Volume 01 · Full-Stack & Applied AI Engineer",
   description:
     "Editorial Volume 01 portfolio of Devansh Gupta — Full-Stack Developer & Applied AI Engineer in Bengaluru & New Delhi. Next.js, TypeScript, Node.js, FastAPI, Kafka, LLMs, and shipped systems.",
@@ -79,7 +84,7 @@ export const metadata: Metadata = {
     title: "Devansh Gupta — Volume 01 · Full-Stack & Applied AI Engineer",
     description:
       "Volume 01: Full-stack systems, distributed architectures, and applied AI pipelines shipped end to end by Devansh Gupta.",
-    url: "https://devanshgupta.dev",
+    url: SITE_URL,
     siteName: "Devansh Gupta — Vol. 01",
     locale: "en_IN",
     type: "website",
@@ -128,6 +133,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: portfolioData.hero.name,
+    jobTitle: portfolioData.hero.role,
+    url: SITE_URL,
+    email: portfolioData.contact.email,
+    sameAs: [
+      portfolioData.contact.githubUrl,
+      portfolioData.contact.linkedinUrl,
+      portfolioData.contact.leetcodeUrl,
+    ],
+  };
+
   return (
     <html
       lang="en"
@@ -138,6 +157,10 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootstrapScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
       </head>
       <body className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] font-sans antialiased selection:bg-[var(--accent-vermilion)] selection:text-[var(--bg-panel)]">
         <MotionProvider>
