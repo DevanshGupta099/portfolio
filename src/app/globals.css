@@ -186,7 +186,7 @@
   position: relative;
   background-color: var(--bg-panel);
   border: 1px dashed var(--ink-primary);
-  --receipt-tooth: 12px;
+  --receipt-tooth: 14px;
 }
 
 .receipt-rule {
@@ -194,7 +194,14 @@
 }
 
 .receipt-card--serrated {
-  border: 2px solid var(--ink-primary);
+  --receipt-tooth: 14px;
+  position: relative;
+  background-color: var(--bg-panel);
+  border-top: 3px solid var(--ink-primary);
+  border-left: 2px solid var(--ink-primary);
+  border-right: 2px solid var(--ink-primary);
+  border-bottom: 0;
+  padding-bottom: calc(1.75rem + var(--receipt-tooth) / 2);
   -webkit-mask-image:
     linear-gradient(#000, #000),
     conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0);
@@ -283,8 +290,21 @@
   animation: marquee-right 50s linear infinite;
 }
 
+/* Smooth color transitions when switching print themes */
+.theme-shift,
+.theme-shift *,
+.theme-shift *::before,
+.theme-shift *::after {
+  transition-property:
+    background-color, color, border-color, fill, stroke, outline-color,
+    text-decoration-color !important;
+  transition-duration: 360ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 /* Pause marquees and neutralize transitions when Motion Off is toggled */
-html[data-motion="off"] [data-preloader] {
+html[data-motion="off"] [data-preloader],
+html[data-preloader-seen="1"] [data-preloader] {
   display: none !important;
 }
 
@@ -294,6 +314,7 @@ html[data-motion="off"] [data-marquee] {
   animation-play-state: paused !important;
 }
 
+html[data-motion="off"],
 html[data-motion="off"] *,
 html[data-motion="off"] *::before,
 html[data-motion="off"] *::after {
@@ -326,4 +347,79 @@ html[data-motion="off"] *::after {
     position: relative;
     top: auto;
   }
+}
+
+/* ==========================================================================
+   Chapter 02 Diagonal Slashed Manga Panels (>= 900px) & 3D Bookshelf
+   ========================================================================== */
+@media (min-width: 900px) {
+  .manga-slash-a-left {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 3vw) 100%, 0 100%);
+  }
+
+  .manga-slash-a-right {
+    clip-path: polygon(3vw 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .manga-slash-b-left {
+    clip-path: polygon(0 0, calc(100% - 3vw) 0, 100% 100%, 0 100%);
+  }
+
+  .manga-slash-b-right {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 3vw 100%);
+  }
+}
+
+.shelf-stage-3d {
+  perspective: 1200px;
+}
+
+.shelf-book-3d {
+  transform-style: preserve-3d;
+  transform: translate3d(
+      var(--book-shift-x, 0px),
+      var(--book-lift-y, 0px),
+      var(--book-z, 0px)
+    )
+    rotateY(var(--book-ry, 0deg))
+    rotateZ(var(--book-rz, 0deg));
+  transition:
+    transform 340ms var(--ease-slam),
+    filter 240ms ease;
+}
+
+.shelf-book-3d--pulled {
+  z-index: 30;
+  --book-shift-x: -8px;
+  --book-lift-y: -12px;
+  --book-z: 36px;
+  --book-ry: -28deg;
+  --book-rz: 0deg;
+}
+
+.shelf-face-3d {
+  backface-visibility: hidden;
+}
+
+/* ==========================================================================
+   Intermission Ink-Fill Text Sweep (--f)
+   ========================================================================== */
+@property --f {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+
+.ink-fill-sweep {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.015em) var(--ink-primary);
+  background-image: linear-gradient(
+    90deg,
+    var(--ink-primary) 0%,
+    var(--ink-primary) var(--f),
+    transparent var(--f),
+    transparent 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
 }

@@ -10,6 +10,12 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const SESSION_KEY = "dg-seen";
+const JAGGED_OPEN =
+  "polygon(0% 0%, 100% 0%, 100% 100%, 88% 97%, 75% 100%, 62% 96%, 50% 100%, 38% 97%, 25% 100%, 12% 96%, 0% 100%)";
+const JAGGED_WIPED =
+  "polygon(0% 0%, 100% 0%, 100% 0%, 88% 0%, 75% 0%, 62% 0%, 50% 0%, 38% 0%, 25% 0%, 12% 0%, 0% 0%)";
+
 export function Preloader() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const countRef = useRef<HTMLSpanElement | null>(null);
@@ -22,14 +28,30 @@ export function Preloader() {
   useEffect(() => {
     if (dismissed || hasAttemptedRef.current) return;
 
+    let alreadySeen =
+      document.documentElement.getAttribute("data-preloader-seen") === "1";
+    try {
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        alreadySeen = true;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
     const rootMotionOff =
       document.documentElement.getAttribute("data-motion") === "off";
     const osReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (!motionEnabled || rootMotionOff || osReduced) {
+    if (alreadySeen || !motionEnabled || rootMotionOff || osReduced) {
       hasAttemptedRef.current = true;
+      document.documentElement.setAttribute("data-preloader-seen", "1");
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {
+        // Ignore storage access errors
+      }
       setDismissed(true);
       start();
       ScrollTrigger.refresh();
@@ -44,21 +66,36 @@ export function Preloader() {
     hasAttemptedRef.current = true;
     stop();
 
+    const finishDismiss = () => {
+      document.documentElement.setAttribute("data-preloader-seen", "1");
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {
+        // Ignore storage access errors
+      }
+      setDismissed(true);
+      start();
+      ScrollTrigger.refresh();
+      window.dispatchEvent(new Event("dg:intro"));
+    };
+
+    const failsafeTimer = window.setTimeout(() => {
+      finishDismiss();
+    }, 7000);
+
     const counter = { value: 0 };
     let lastRendered = -1;
 
     const tl = gsap.timeline({
       onComplete: () => {
-        setDismissed(true);
-        start();
-        ScrollTrigger.refresh();
-        window.dispatchEvent(new Event("dg:intro"));
+        window.clearTimeout(failsafeTimer);
+        finishDismiss();
       },
     });
 
     tl.to(counter, {
       value: 100,
-      duration: 1.1,
+      duration: 1.0,
       ease: "power2.inOut",
       onUpdate: () => {
         const rounded = Math.round(counter.value);
@@ -67,20 +104,28 @@ export function Preloader() {
           counterEl.textContent = String(rounded).padStart(3, "0");
         }
       },
-    }).to(
+    }).fromTo(
       curtain,
+      { clipPath: JAGGED_OPEN },
       {
-        yPercent: -100,
+        clipPath: JAGGED_WIPED,
         duration: 0.72,
         ease: "power4.inOut",
         onStart: () => {
+          document.documentElement.setAttribute("data-preloader-seen", "1");
+          try {
+            sessionStorage.setItem(SESSION_KEY, "1");
+          } catch {
+            // Ignore storage access errors
+          }
           window.dispatchEvent(new Event("dg:intro"));
         },
       },
-      "+=0.08"
+      "+=0.06"
     );
 
     return () => {
+      window.clearTimeout(failsafeTimer);
       tl.kill();
       start();
     };
@@ -89,6 +134,7 @@ export function Preloader() {
   // Immediately bail out if motion is disabled before or during entrance
   useEffect(() => {
     if (!motionEnabled && !dismissed) {
+      document.documentElement.setAttribute("data-preloader-seen", "1");
       setDismissed(true);
       start();
       ScrollTrigger.refresh();
@@ -102,7 +148,8 @@ export function Preloader() {
       ref={containerRef}
       data-preloader="true"
       aria-hidden="true"
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#111111] px-6 py-8 text-[#F4F1EA] sm:px-12 sm:py-10"
+      style={{ clipPath: JAGGED_OPEN }}
+      className="fixed inset-0 z-[80] flex flex-col justify-between bg-[#111111] px-6 py-8 text-[#F4F1EA] sm:px-12 sm:py-10"
     >
       <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-[#F4F1EA]/70">
         <span>Vol. 01 · Devansh Gupta</span>

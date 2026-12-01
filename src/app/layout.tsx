@@ -4,11 +4,15 @@ import {
   Archivo,
   Instrument_Serif,
   JetBrains_Mono,
-  Shippori_Mincho,
 } from "next/font/google";
+import localFont from "next/font/local";
 import { MotionProvider } from "@/components/core/MotionContext";
 import { LenisProvider } from "@/components/core/LenisProvider";
 import { WebGLCanvas } from "@/components/core/WebGLCanvas";
+import { InkTrail } from "@/components/core/InkTrail";
+import { CustomCursor } from "@/components/core/CustomCursor";
+import { ChapterRail } from "@/components/core/ChapterRail";
+import { PageTransition } from "@/components/core/PageTransition";
 import { Preloader } from "@/components/core/Preloader";
 import { Header } from "@/components/layout/Header";
 import { SITE_URL } from "@/lib/site";
@@ -44,11 +48,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const shipporiMincho = Shippori_Mincho({
-  subsets: ["latin"],
-  weight: ["500", "700"],
+const shipporiMincho = localFont({
+  src: "./fonts/shippori-mincho-kanji.woff2",
+  weight: "700",
+  style: "normal",
   variable: "--font-kanji",
-  preload: false,
   display: "swap",
 });
 
@@ -123,7 +127,27 @@ const bootstrapScript = `
       savedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
     }
     root.setAttribute("data-motion", savedMotion);
+    if (sessionStorage.getItem("dg-seen") === "1") {
+      root.setAttribute("data-preloader-seen", "1");
+    }
     root.classList.add("js");
+
+    var forceClearPreloader = function() {
+      try {
+        root.setAttribute("data-preloader-seen", "1");
+        sessionStorage.setItem("dg-seen", "1");
+        var nodes = document.querySelectorAll("[data-preloader]");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].style.display = "none";
+        }
+        if (document.body) {
+          document.body.style.overflow = "";
+        }
+        window.dispatchEvent(new Event("dg:intro"));
+      } catch (err) {}
+    };
+    window.setTimeout(forceClearPreloader, 7000);
+    window.setTimeout(forceClearPreloader, 9000);
   } catch (e) {}
 })();
 `;
@@ -140,6 +164,20 @@ export default function RootLayout({
     jobTitle: portfolioData.hero.role,
     url: SITE_URL,
     email: portfolioData.contact.email,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Bengaluru",
+      addressRegion: "Karnataka",
+      addressCountry: "IN",
+    },
+    knowsAbout: [
+      "Full-Stack Engineering",
+      "Next.js",
+      "TypeScript",
+      "FastAPI",
+      "Apache Kafka",
+      "Applied AI",
+    ],
     sameAs: [
       portfolioData.contact.githubUrl,
       portfolioData.contact.linkedinUrl,
@@ -166,8 +204,12 @@ export default function RootLayout({
         <MotionProvider>
           <LenisProvider>
             <Preloader />
+            <PageTransition />
             <WebGLCanvas />
-            <div className="relative z-10 flex min-h-screen flex-col">
+            <InkTrail />
+            <CustomCursor />
+            <ChapterRail />
+            <div className="relative flex min-h-screen flex-col">
               <Header />
               <div className="flex-1">{children}</div>
             </div>

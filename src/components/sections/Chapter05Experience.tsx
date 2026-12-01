@@ -38,9 +38,9 @@ export function Chapter05Experience({
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: "power3.out",
+          duration: 0.5,
+          stagger: 0.083,
+          ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: ".xp-list",
@@ -75,7 +75,7 @@ export function Chapter05Experience({
     >
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24 lg:px-12">
         {/* Chapter Header */}
-        <header className="relative mb-12 sm:mb-16">
+        <header className="relative isolate mb-12 sm:mb-16">
           <span
             aria-hidden="true"
             className="font-display-manga outline-text pointer-events-none absolute -top-8 right-0 -z-10 text-[7.5rem] leading-none opacity-15 select-none sm:text-[13rem] lg:text-[17rem]"
@@ -190,6 +190,7 @@ export function Chapter05Experience({
                         href={prev.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-cursor="VISIT"
                         className="mt-3 inline-flex items-center gap-1 self-start font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-vermilion)] underline underline-offset-4"
                       >
                         <span>Inspect live build</span>

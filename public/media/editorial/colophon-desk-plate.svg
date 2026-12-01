@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" fill="none">
+  <defs>
+    <pattern id="dk-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" stroke="#F4F1EA" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="1000" fill="#131312"/>
+  <rect width="800" height="1000" fill="url(#dk-grid)"/>
+  <rect x="28" y="28" width="744" height="944" stroke="#F4F1EA" stroke-opacity="0.25" stroke-width="1"/>
+
+  <!-- Crop Marks & Header -->
+  <text x="56" y="76" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="2">WORKBENCH // EDITION SPEC</text>
+  <text x="744" y="76" text-anchor="end" fill="#C83E2B" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="14" font-weight="700">24 FPS</text>
+  <line x1="56" y1="96" x2="744" y2="96" stroke="#F4F1EA" stroke-opacity="0.22"/>
+
+  <!-- Top-Down 65% Mechanical Keyboard Blueprint -->
+  <g transform="translate(86, 150)">
+    <rect width="628" height="236" rx="4" fill="#181816" stroke="#F4F1EA" stroke-width="2"/>
+    <rect x="14" y="14" width="600" height="208" fill="#111111" stroke="#F4F1EA" stroke-opacity="0.25"/>
+
+    <!-- Row 1 Keys (ESC in Vermilion) -->
+    <rect x="26" y="26" width="34" height="32" fill="#C83E2B"/>
+    <text x="43" y="46" text-anchor="middle" fill="#FAF8F3" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700">ESC</text>
+    <g fill="#222220" stroke="#F4F1EA" stroke-opacity="0.35">
+      <rect x="66" y="26" width="34" height="32"/><rect x="106" y="26" width="34" height="32"/>
+      <rect x="146" y="26" width="34" height="32"/><rect x="186" y="26" width="34" height="32"/>
+      <rect x="226" y="26" width="34" height="32"/><rect x="266" y="26" width="34" height="32"/>
+      <rect x="306" y="26" width="34" height="32"/><rect x="346" y="26" width="34" height="32"/>
+      <rect x="386" y="26" width="34" height="32"/><rect x="426" y="26" width="34" height="32"/>
+      <rect x="466" y="26" width="34" height="32"/><rect x="506" y="26" width="54" height="32"/>
+      <rect x="568" y="26" width="34" height="32"/>
+    </g>
+
+    <!-- Row 2 Keys -->
+    <g fill="#222220" stroke="#F4F1EA" stroke-opacity="0.35">
+      <rect x="26" y="64" width="48" height="32"/><rect x="80" y="64" width="34" height="32"/>
+      <rect x="120" y="64" width="34" height="32"/><rect x="160" y="64" width="34" height="32"/>
+      <rect x="200" y="64" width="34" height="32"/><rect x="240" y="64" width="34" height="32"/>
+      <rect x="280" y="64" width="34" height="32"/><rect x="320" y="64" width="34" height="32"/>
+      <rect x="360" y="64" width="34" height="32"/><rect x="400" y="64" width="34" height="32"/>
+      <rect x="440" y="64" width="34" height="32"/><rect x="480" y="64" width="34" height="32"/>
+      <rect x="520" y="64" width="40" height="32"/><rect x="568" y="64" width="34" height="32"/>
+    </g>
+
+    <!-- Row 3 Keys (Return highlighted) -->
+    <g fill="#222220" stroke="#F4F1EA" stroke-opacity="0.35">
+      <rect x="26" y="102" width="58" height="32"/><rect x="90" y="102" width="34" height="32"/>
+      <rect x="130" y="102" width="34" height="32"/><rect x="170" y="102" width="34" height="32"/>
+      <rect x="210" y="102" width="34" height="32"/><rect x="250" y="102" width="34" height="32"/>
+      <rect x="290" y="102" width="34" height="32"/><rect x="330" y="102" width="34" height="32"/>
+      <rect x="370" y="102" width="34" height="32"/><rect x="410" y="102" width="34" height="32"/>
+      <rect x="450" y="102" width="34" height="32"/>
+    </g>
+    <rect x="490" y="102" width="70" height="32" fill="#FAF8F3"/>
+    <text x="525" y="122" text-anchor="middle" fill="#111111" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700">RETURN</text>
+    <rect x="568" y="102" width="34" height="32" fill="#222220" stroke="#F4F1EA" stroke-opacity="0.35"/>
+
+    <!-- Row 4 & Spacebar -->
+    <g fill="#222220" stroke="#F4F1EA" stroke-opacity="0.35">
+      <rect x="26" y="140" width="74" height="32"/><rect x="106" y="140" width="34" height="32"/>
+      <rect x="146" y="140" width="34" height="32"/><rect x="186" y="140" width="34" height="32"/>
+      <rect x="226" y="140" width="34" height="32"/><rect x="266" y="140" width="34" height="32"/>
+      <rect x="306" y="140" width="34" height="32"/><rect x="346" y="140" width="34" height="32"/>
+      <rect x="386" y="140" width="34" height="32"/><rect x="426" y="140" width="34" height="32"/>
+      <rect x="466" y="140" width="56" height="32"/><rect x="528" y="140" width="34" height="32"/>
+      <rect x="568" y="140" width="34" height="32"/>
+
+      <rect x="26" y="178" width="44" height="32"/><rect x="76" y="178" width="44" height="32"/>
+      <rect x="126" y="178" width="44" height="32"/><rect x="176" y="178" width="218" height="32"/>
+      <rect x="400" y="178" width="44" height="32"/><rect x="450" y="178" width="44" height="32"/>
+      <rect x="500" y="178" width="32" height="32"/><rect x="536" y="178" width="32" height="32"/>
+      <rect x="572" y="178" width="30" height="32"/>
+    </g>
+  </g>
+
+  <!-- Tankobon Spine Stack & Frame Pacing Strip -->
+  <g transform="translate(86, 434)">
+    <text x="0" y="16" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.6">PRINT DISCIPLINE // TANKŌBON METRICS</text>
+    <line x1="0" y1="32" x2="628" y2="32" stroke="#F4F1EA" stroke-opacity="0.2"/>
+
+    <!-- 3 Frame Pacing Blocks -->
+    <rect x="0" y="56" width="196" height="120" fill="#181816" stroke="#F4F1EA" stroke-opacity="0.3"/>
+    <text x="20" y="92" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="11">2 FRAMES</text>
+    <text x="20" y="138" fill="#F4F1EA" font-family="'Archivo', system-ui, sans-serif" font-size="36" font-weight="800">83ms</text>
+
+    <rect x="216" y="56" width="196" height="120" fill="#181816" stroke="#F4F1EA" stroke-opacity="0.3"/>
+    <text x="236" y="92" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="11">6 FRAMES</text>
+    <text x="236" y="138" fill="#F4F1EA" font-family="'Archivo', system-ui, sans-serif" font-size="36" font-weight="800">250ms</text>
+
+    <rect x="432" y="56" width="196" height="120" fill="#C83E2B"/>
+    <text x="452" y="92" fill="#FAF8F3" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="11" font-weight="700">12 FRAMES</text>
+    <text x="452" y="138" fill="#FAF8F3" font-family="'Archivo', system-ui, sans-serif" font-size="36" font-weight="800">500ms</text>
+  </g>
+
+  <!-- Editorial Type Specimen Strip -->
+  <g transform="translate(86, 668)">
+    <rect width="628" height="186" fill="#FAF8F3"/>
+    <text x="28" y="50" fill="#52504B" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.6">TYPE &amp; PRINT SPECIFICATION</text>
+    <text x="28" y="106" fill="#111111" font-family="'Archivo', system-ui, sans-serif" font-size="42" font-weight="900" letter-spacing="-1">INK · PAPER · CODE</text>
+    <text x="28" y="148" fill="#C83E2B" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="13" font-weight="700">ANTON · ARCHIVO · INSTRUMENT SERIF · JETBRAINS MONO</text>
+  </g>
+
+  <text x="56" y="928" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1.4">DG VOLUME 01 · EDITION PROOF · BENGALURU</text>
+  <text x="744" y="928" text-anchor="end" fill="#F4F1EA" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="12" font-weight="700">PLATE 04 / 04</text>
+</svg>

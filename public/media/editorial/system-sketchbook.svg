@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" fill="none">
+  <defs>
+    <pattern id="nb-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" stroke="#F4F1EA" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="1000" fill="#141413"/>
+  <rect width="800" height="1000" fill="url(#nb-grid)"/>
+
+  <!-- Notebook Margin Rule & Binding Punches -->
+  <line x1="112" y1="28" x2="112" y2="972" stroke="#C83E2B" stroke-opacity="0.5" stroke-width="1.5"/>
+  <rect x="28" y="28" width="744" height="944" stroke="#F4F1EA" stroke-opacity="0.25" stroke-width="1"/>
+  <g fill="#0A0A09" stroke="#F4F1EA" stroke-opacity="0.28" stroke-width="1.5">
+    <circle cx="70" cy="140" r="12"/>
+    <circle cx="70" cy="320" r="12"/>
+    <circle cx="70" cy="500" r="12"/>
+    <circle cx="70" cy="680" r="12"/>
+    <circle cx="70" cy="860" r="12"/>
+  </g>
+
+  <!-- Page Header -->
+  <text x="142" y="76" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="2">NOTEBOOK // ARCHITECTURE SPEC</text>
+  <text x="744" y="76" text-anchor="end" fill="#F4F1EA" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="14" font-weight="700">CH. 04</text>
+  <line x1="142" y1="96" x2="744" y2="96" stroke="#F4F1EA" stroke-opacity="0.2"/>
+
+  <!-- Sketched System Flow Diagram -->
+  <text x="142" y="150" fill="#C83E2B" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.4">01 // EVENT-DRIVEN CONSENSUS SKETCH</text>
+
+  <!-- Hand-drafted style boxes & double outlines -->
+  <g transform="translate(154, 184)" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">
+    <rect width="230" height="84" fill="#1C1C1A" stroke="#F4F1EA" stroke-width="1.8"/>
+    <text x="18" y="34" fill="#F4F1EA" font-size="14" font-weight="700">INGEST_STREAM</text>
+    <text x="18" y="58" fill="#9E998E" font-size="11.5">OCR · PDF · KAFKA</text>
+
+    <path d="M 230 42 L 318 42" stroke="#F4F1EA" stroke-width="2" stroke-dasharray="6 4"/>
+    <polygon points="318,36 330,42 318,48" fill="#F4F1EA"/>
+
+    <rect x="334" width="230" height="84" fill="#1C1C1A" stroke="#C83E2B" stroke-width="2"/>
+    <text x="352" y="34" fill="#C83E2B" font-size="14" font-weight="700">DUAL_LLM_CHECK</text>
+    <text x="352" y="58" fill="#D6D1C4" font-size="11.5">DELTA &gt; 15% → FLAG</text>
+
+    <!-- Down connector -->
+    <path d="M 449 84 L 449 154" stroke="#C83E2B" stroke-width="2"/>
+    <polygon points="443,152 449,164 455,152" fill="#C83E2B"/>
+
+    <!-- State Box 3 -->
+    <rect x="168" y="166" width="396" height="94" fill="#FAF8F3" stroke="#F4F1EA" stroke-width="2"/>
+    <text x="188" y="202" fill="#111111" font-size="15" font-weight="700">POSTGRESQL + PGVECTOR LEDGER</text>
+    <text x="188" y="228" fill="#52504B" font-size="12">IMMUTABLE AUDIT · OCC VERSIONING</text>
+  </g>
+
+  <!-- Handwritten-style Spec Notes / Checklist -->
+  <g transform="translate(142, 502)" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">
+    <text x="0" y="0" fill="#9E998E" font-size="12" font-weight="700" letter-spacing="1.4">02 // ENGINEERING INVARIANTS</text>
+    <line x1="0" y1="16" x2="602" y2="16" stroke="#F4F1EA" stroke-opacity="0.2"/>
+
+    <text x="0" y="56" fill="#F4F1EA" font-size="15" font-weight="700">[✓] NEVER TRUST CLIENT-SIDE PERMISSIONS</text>
+    <text x="0" y="96" fill="#D6D1C4" font-size="15">[✓] GROUND EVERY AI OUTPUT TO COORDINATES</text>
+    <text x="0" y="136" fill="#D6D1C4" font-size="15">[✓] DECOUPLE HEAVY WORK VIA KAFKA QUEUES</text>
+    <text x="0" y="176" fill="#C83E2B" font-size="15" font-weight="700">[!] SHIP WORKING SOFTWARE BEFORE POLISH</text>
+  </g>
+
+  <!-- Bottom Ruler & Hanko Seal -->
+  <g transform="translate(142, 760)">
+    <rect width="602" height="128" fill="#111111" stroke="#F4F1EA" stroke-opacity="0.28"/>
+    <text x="24" y="48" fill="#F4F1EA" font-family="'Archivo', system-ui, sans-serif" font-size="38" font-weight="900" letter-spacing="-0.6">SHIPPING &gt; SCROLLING</text>
+    <text x="24" y="88" fill="#9E998E" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="13">DAILY LOGS · WHITEBOARDS · PRODUCTION DIFFS</text>
+
+    <!-- Hanko Vermilion Stamp -->
+    <g transform="translate(494, 24) rotate(-5)">
+      <rect width="82" height="82" stroke="#C83E2B" stroke-width="3"/>
+      <text x="41" y="38" text-anchor="middle" fill="#C83E2B" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="14" font-weight="700">VOL.01</text>
+      <text x="41" y="62" text-anchor="middle" fill="#C83E2B" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700">PROOF</text>
+    </g>
+  </g>
+
+  <!-- Technical Ruler Footer -->
+  <g transform="translate(142, 926)" stroke="#F4F1EA" stroke-opacity="0.35">
+    <line x1="0" y1="0" x2="602" y2="0"/>
+    <line x1="0" y1="0" x2="0" y2="14"/><line x1="100" y1="0" x2="100" y2="10"/>
+    <line x1="200" y1="0" x2="200" y2="14"/><line x1="300" y1="0" x2="300" y2="10"/>
+    <line x1="400" y1="0" x2="400" y2="14"/><line x1="500" y1="0" x2="500" y2="10"/>
+    <line x1="602" y1="0" x2="602" y2="14"/>
+  </g>
+</svg>

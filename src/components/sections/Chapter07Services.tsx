@@ -33,9 +33,26 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
   useGSAP(
     () => {
       if (!motionEnabled) {
-        gsap.set(".service-card", { clearProps: "all", opacity: 1, y: 0 });
+        gsap.set([".service-card", ".services-aura"], {
+          clearProps: "all",
+        });
         return;
       }
+
+      gsap.fromTo(
+        ".services-aura",
+        { yPercent: -10 },
+        {
+          yPercent: 10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        }
+      );
 
       gsap.fromTo(
         ".service-card",
@@ -43,9 +60,9 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
         {
           y: 0,
           opacity: 1,
-          duration: 0.52,
-          stagger: 0.08,
-          ease: "power3.out",
+          duration: 0.5,
+          stagger: 0.083,
+          ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: ".services-grid",
@@ -79,9 +96,22 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="relative overflow-x-clip border-b border-[var(--ink-primary)] bg-[var(--accent-vermilion)] text-[var(--ink-on-accent)]"
+      className="relative overflow-hidden border-b border-[var(--ink-primary)] bg-[var(--accent-vermilion)] text-[var(--ink-on-accent)]"
     >
-      <div className="mx-auto max-w-7xl px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24 lg:px-12">
+      {/* Subtle Monochrome Radial Manga Speed-Line Parallax Aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <img
+          src="/art/services-aura.webp"
+          alt=""
+          loading="lazy"
+          className="services-aura absolute -inset-y-[14%] inset-x-0 h-[128%] w-full object-cover opacity-[0.22] mix-blend-multiply select-none"
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-20 pb-20 sm:px-8 sm:pt-28 sm:pb-28 lg:px-12">
         {/* Chapter Header */}
         <header className="relative mb-12 sm:mb-16">
           <span

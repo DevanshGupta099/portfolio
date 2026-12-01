@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { X, ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { useLenis } from "@/components/core/LenisProvider";
@@ -14,6 +15,8 @@ export interface MenuDrawerProps {
 
 export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pathname = usePathname();
+  const router = useRouter();
   const { scrollTo, stop, start } = useLenis();
   const { motionEnabled, toggleMotion } = useMotion();
 
@@ -48,6 +51,10 @@ export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
   const handleChapterNavigate = (chapterId: string) => {
     onClose();
     start();
+    if (pathname !== "/") {
+      router.push(chapterId === "opening" ? "/" : `/#${chapterId}`);
+      return;
+    }
     window.requestAnimationFrame(() => {
       scrollTo(`#${chapterId}`);
       window.history.replaceState(null, "", `#${chapterId}`);
@@ -59,7 +66,7 @@ export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Volume 01 — Contents"
-      className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-[#111111] px-5 py-6 text-[#F4F1EA] sm:px-10 sm:py-8"
+      className="fixed inset-0 z-[60] flex flex-col justify-between overflow-y-auto bg-[#111111] px-5 py-6 text-[#F4F1EA] sm:px-10 sm:py-8"
     >
       {/* Top Bar */}
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-[#F4F1EA]/20 pb-4">
@@ -137,23 +144,36 @@ export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
           {portfolioData.hero.name} · {portfolioData.hero.location}
         </span>
 
-        <button
-          type="button"
-          onClick={toggleMotion}
-          aria-pressed={motionEnabled}
-          className="inline-flex items-center gap-2 border border-[#F4F1EA]/25 px-3 py-1.5 uppercase tracking-[0.12em] text-[#F4F1EA] transition-colors hover:border-[#F4F1EA]"
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "h-2 w-2 rounded-full",
-              motionEnabled
-                ? "animate-pulse bg-[var(--accent-live)]"
-                : "border border-[#F4F1EA]/60 bg-transparent"
-            )}
-          />
-          <span>Motion {motionEnabled ? "on" : "off"}</span>
-        </button>
+        <div className="flex items-center gap-5">
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="VISIT"
+            className="inline-flex items-center gap-1 uppercase tracking-[0.12em] text-[#F4F1EA]/75 underline decoration-[#F4F1EA]/30 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
+          >
+            <span>Resume</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            onClick={toggleMotion}
+            aria-pressed={motionEnabled}
+            className="inline-flex cursor-pointer items-center gap-2 border border-[#F4F1EA]/25 px-3 py-1.5 uppercase tracking-[0.12em] text-[#F4F1EA] transition-colors hover:border-[#F4F1EA]"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "h-2 w-2 rounded-full",
+                motionEnabled
+                  ? "animate-pulse bg-[var(--accent-live)]"
+                  : "border border-[#F4F1EA]/60 bg-transparent"
+              )}
+            />
+            <span>Motion {motionEnabled ? "on" : "off"}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

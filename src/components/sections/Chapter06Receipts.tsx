@@ -26,11 +26,14 @@ export function Chapter06Receipts() {
   useGSAP(
     () => {
       if (!motionEnabled) {
-        gsap.set(".receipt-item, .receipt-stamp", {
+        gsap.set(".receipt-item", {
           clearProps: "all",
-          opacity: 1,
+        });
+        gsap.set(".receipt-stamp", {
+          clearProps: "all",
           scale: 1,
-          rotationX: 0,
+          opacity: 1,
+          rotation: -3,
         });
         return;
       }
@@ -41,9 +44,9 @@ export function Chapter06Receipts() {
         {
           y: 0,
           opacity: 1,
-          duration: 0.48,
-          stagger: 0.06,
-          ease: "power3.out",
+          duration: 0.5,
+          stagger: 0.083,
+          ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: ".receipt-grid",
@@ -55,17 +58,17 @@ export function Chapter06Receipts() {
 
       gsap.fromTo(
         ".receipt-stamp",
-        { scale: 1.75, opacity: 0 },
+        { scale: 1.9, opacity: 0, rotation: -14 },
         {
           scale: 1,
-          opacity: 0.92,
+          opacity: 1,
+          rotation: -3,
           duration: 0.25,
-          stagger: 0.05,
+          stagger: 0.083,
           ease: "steps(4)",
-          clearProps: "transform",
           scrollTrigger: {
             trigger: ".receipt-grid",
-            start: "top 80%",
+            start: "top 82%",
             once: true,
           },
         }
@@ -83,7 +86,7 @@ export function Chapter06Receipts() {
     >
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24 lg:px-12">
         {/* Chapter Header */}
-        <header className="relative mb-12 sm:mb-16">
+        <header className="relative isolate mb-12 sm:mb-16">
           <span
             aria-hidden="true"
             className="font-display-manga outline-text pointer-events-none absolute -top-8 right-0 -z-10 text-[7.5rem] leading-none opacity-15 select-none sm:text-[13rem] lg:text-[17rem]"
@@ -119,70 +122,74 @@ export function Chapter06Receipts() {
           </p>
         </header>
 
-        {/* 3-Column Thermal Receipt Grid */}
-        <ul className="receipt-grid grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {/* 3-Column Serrated Thermal Receipt Grid */}
+        <ul className="receipt-grid grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {receipts.map((receipt) => (
             <li
               key={receipt.id}
-              className="receipt-item relative flex min-h-[16.5rem] flex-col justify-between border border-dashed border-[#111111]/40 bg-[var(--bg-panel)] p-5 pb-6 sm:p-6"
+              className="receipt-item h-full min-w-0 drop-shadow-[0_2px_0_var(--ink-primary)]"
             >
-              <div>
-                {/* Thermal Receipt Header Rule */}
-                <p className="border-b border-dashed border-[#111111]/30 pb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                  {receipt.receiptNumber}
-                </p>
-
-                {/* Placement / Verification Rank */}
-                <p className="font-display-manga mt-4 text-4xl leading-[0.94] text-[var(--ink-primary)] sm:text-5xl">
-                  {receipt.rank}
-                </p>
-
-                {/* Event / Credential Title & Organizer */}
-                <h3 className="mt-3 font-sans text-base font-bold leading-snug text-[var(--ink-primary)]">
-                  {receipt.event}
-                </h3>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
-                  {receipt.organizer}
-                </p>
-              </div>
-
-              {/* Footer: Built Link + Optional Note + RECEIVED Ink Stamp */}
-              <div className="mt-6 border-t border-dashed border-[#111111]/25 pt-4 pr-20">
-                <p className="font-mono text-xs text-[var(--ink-secondary)]">
-                  <span className="mr-1.5 uppercase tracking-[0.1em]">
-                    Built
-                  </span>
-                  {receipt.projectUrl ? (
-                    <a
-                      href={receipt.projectUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[var(--ink-primary)] underline decoration-[var(--accent-vermilion)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)]"
-                    >
-                      <span>{receipt.projectBuilt}</span>
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <span className="font-semibold text-[var(--ink-primary)]">
-                      {receipt.projectBuilt}
-                    </span>
-                  )}
-                </p>
-
-                {receipt.note && (
-                  <p className="mt-1.5 font-sans text-xs text-[var(--ink-secondary)]">
-                    {receipt.note}
+              <article className="receipt-card--serrated flex h-full min-h-[17rem] min-w-0 flex-col justify-between p-5 sm:p-6">
+                <div>
+                  {/* Thermal Receipt Header Rule */}
+                  <p className="border-b border-dashed border-[#111111]/30 pb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                    {receipt.receiptNumber}
                   </p>
-                )}
-              </div>
 
-              {/* Boxed RECEIVED Ink Stamp */}
-              <span
-                aria-hidden="true"
-                className="receipt-stamp font-display-manga pointer-events-none absolute right-4 bottom-4 -rotate-3 border-2 border-[var(--accent-vermilion)] px-2.5 py-1 text-sm leading-none tracking-wider text-[var(--accent-vermilion)] select-none"
-              >
-                RECEIVED
-              </span>
+                  {/* Placement / Verification Rank */}
+                  <p className="font-display-manga mt-4 text-4xl leading-[0.94] text-[var(--ink-primary)] sm:text-5xl">
+                    {receipt.rank}
+                  </p>
+
+                  {/* Event / Credential Title & Organizer */}
+                  <h3 className="mt-3 font-sans text-base font-bold leading-snug break-words text-[var(--ink-primary)]">
+                    {receipt.event}
+                  </h3>
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] break-words text-[var(--ink-secondary)]">
+                    {receipt.organizer}
+                  </p>
+                </div>
+
+                {/* Footer: Built Link + Optional Note + RECEIVED Ink Stamp */}
+                <div className="mt-6 border-t border-dashed border-[#111111]/25 pt-4 pr-20">
+                  <p className="font-mono text-xs text-[var(--ink-secondary)]">
+                    <span className="mr-1.5 uppercase tracking-[0.1em]">
+                      Built
+                    </span>
+                    {receipt.projectUrl ? (
+                      <a
+                        href={receipt.projectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="VISIT"
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--ink-primary)] underline decoration-[var(--accent-vermilion)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)]"
+                      >
+                        <span>{receipt.projectBuilt}</span>
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="font-semibold text-[var(--ink-primary)]">
+                        {receipt.projectBuilt}
+                      </span>
+                    )}
+                  </p>
+
+                  {receipt.note && (
+                    <p className="mt-1.5 font-sans text-xs text-[var(--ink-secondary)]">
+                      {receipt.note}
+                    </p>
+                  )}
+                </div>
+
+                {/* Boxed RECEIVED Ink Stamp (rotated -3deg via GSAP) */}
+                <span
+                  aria-hidden="true"
+                  style={{ transform: "rotate(-3deg)" }}
+                  className="receipt-stamp font-display-manga pointer-events-none absolute right-4 bottom-7 border-2 border-[var(--accent-vermilion)] px-2.5 py-1 text-sm leading-none tracking-wider text-[var(--accent-vermilion)] select-none"
+                >
+                  RECEIVED
+                </span>
+              </article>
             </li>
           ))}
         </ul>

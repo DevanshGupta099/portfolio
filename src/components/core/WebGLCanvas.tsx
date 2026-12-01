@@ -41,9 +41,9 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float amp = 0.5;
   float sum = 0.0;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 5; i++) {
     sum += amp * noise(p);
-    p = p * 2.03 + vec2(17.3, 9.1);
+    p = p * 2.02 + vec2(17.3, 9.1);
     amp *= 0.5;
   }
   return sum;
@@ -53,12 +53,12 @@ void main() {
   vec2 frag = gl_FragCoord.xy;
   float asp = u_res.x / max(u_res.y, 1.0);
 
-  // 1. Organic archival paper grain (subtle print fiber texture)
-  float grain = hash(frag * 0.72 + fract(u_time * 0.05)) * 0.065;
-  float fiber = (noise(frag * vec2(0.035, 0.14)) - 0.5) * 0.045;
+  // 1. Subtle archival paper tooth & grain
+  float grain = hash(frag * 0.72 + fract(u_time * 0.04)) * 0.045;
+  float fiber = max(0.0, (noise(frag * vec2(0.035, 0.14)) - 0.5) * 0.032);
 
-  // 2. Rotated manga halftone screen-tone lattice
-  float ang = 0.44;
+  // 2. Rotated manga halftone screen-tone lattice (~30 deg print angle)
+  float ang = 0.5236;
   float cs = cos(ang);
   float sn = sin(ang);
   vec2 grid = vec2(cs * frag.x - sn * frag.y, sn * frag.x + cs * frag.y) / max(u_cell, 2.0);
@@ -66,35 +66,38 @@ void main() {
   vec2 cellPx = vec2(cs * cell.x + sn * cell.y, -sn * cell.x + cs * cell.y) * u_cell;
   vec2 cellUv = cellPx / u_res;
 
-  vec2 drift = vec2(u_time * 0.022, u_time * 0.008 + u_scrollVelocity * 0.002);
-  vec2 p = vec2(cellUv.x * asp, cellUv.y) * 1.35 + drift;
-  float warp = fbm(p * 1.5 - vec2(u_time * 0.015, 0.0));
-  float inkField = fbm(p + warp * 1.2);
+  // 3. Subtle cursor ink-bloom UV warp & radial density bloom
+  vec2 mouseDelta = (cellPx - u_mouse) / max(u_res.y, 1.0);
+  float mouseDist = length(mouseDelta);
+  float scrollBoost = clamp(abs(u_scrollVelocity) * 0.02, 0.0, 0.35);
+  float bloomFalloff = exp(-mouseDist * mouseDist * 26.0);
+  float bloomNoise = noise(cellUv * 9.0 - vec2(u_time * 0.28, -u_time * 0.18));
+  float inkBloom = bloomFalloff * (0.65 + 0.55 * bloomNoise) * (u_mouseStr * 0.92 + scrollBoost * 0.4);
+  float inkRipple = exp(-pow(mouseDist - (0.09 + scrollBoost * 0.12), 2.0) * 130.0) * (sin(mouseDist * 24.0 - u_time * 3.2) * 0.5 + 0.5) * (u_mouseStr * 0.32 + scrollBoost);
+  vec2 bloomWarp = normalize(mouseDelta + vec2(0.0001)) * bloomFalloff * u_mouseStr * 0.035;
 
-  // Keep center clean for legibility; accentuate edges & upper right
-  float edgeMask = smoothstep(0.22, 0.92, length((cellUv - vec2(0.45, 0.45)) * vec2(1.15, 0.9)));
-  float baseTone = smoothstep(0.42, 0.84, inkField) * (0.22 + 0.52 * edgeMask);
+  // 4. 5-octave FBM cloud masked to top-right quadrant & behind right-side hero character
+  vec2 drift = vec2(u_time * 0.016, u_time * 0.007 + u_scrollVelocity * 0.0016);
+  vec2 p = vec2(cellUv.x * asp, cellUv.y) * 1.45 + drift + bloomWarp;
+  float warp = fbm(p * 1.35 - vec2(u_time * 0.012, 0.0));
+  float inkCloud = fbm(p + warp * 1.15);
 
-  // 3. Soft ink-diffusion ripple following smoothed pointer & scroll velocity
-  float mouseDist = length((cellPx - u_mouse) / max(u_res.y, 1.0));
-  float rippleFreq = 26.0;
-  float scrollBoost = clamp(abs(u_scrollVelocity) * 0.025, 0.0, 0.45);
-  float rippleWave = sin(mouseDist * rippleFreq - u_time * 3.4) * 0.5 + 0.5;
-  float diffusion = exp(-mouseDist * mouseDist * 38.0) * (u_mouseStr * 0.82 + scrollBoost * 0.45);
-  float ring = exp(-pow(mouseDist - (0.08 + scrollBoost * 0.14), 2.0) * 140.0) * rippleWave * (u_mouseStr * 0.35 + scrollBoost);
+  float leftSafeMask = smoothstep(0.18, 0.58, cellUv.x);
+  float topSafeFade = 1.0 - smoothstep(0.76, 0.96, cellUv.y) * 0.65;
+  float topRightQuadrant = smoothstep(0.28, 0.92, cellUv.x * 0.72 + cellUv.y * 0.48);
+  vec2 charDist = (cellUv - vec2(0.76, 0.34)) * vec2(1.45, 1.18);
+  float charPocket = exp(-dot(charDist, charDist) * 2.5);
+  float regionMask = clamp(max(topRightQuadrant * 0.95, charPocket * 1.08) * leftSafeMask * topSafeFade, 0.0, 1.0);
 
-  float density = clamp(baseTone + diffusion + ring, 0.0, 1.0);
+  float cloudDensity = smoothstep(0.33, 0.77, inkCloud) * regionMask;
+  float density = clamp(cloudDensity + inkBloom + inkRipple, 0.0, 1.0);
 
-  float dotRadius = sqrt(density) * 0.54;
+  float dotRadius = sqrt(density) * 0.62;
   float distToCenter = length(grid - cell);
-  float aa = 1.35 / max(u_cell, 2.0);
-  float halftone = (1.0 - smoothstep(dotRadius - aa, dotRadius + aa, distToCenter)) * step(0.02, density);
+  float aa = 1.25 / max(u_cell, 2.0);
+  float halftone = (1.0 - smoothstep(dotRadius - aa, dotRadius + aa, distToCenter)) * step(0.018, density);
 
-  // Subtle horizontal scroll speed-streak modulation
-  float streakNoise = noise(vec2(frag.x / max(u_res.x, 1.0) * 3.5 + u_time * 0.4, floor(frag.y / 6.0) * 2.13));
-  float streak = step(0.84, streakNoise) * scrollBoost * 0.22;
-
-  float alpha = clamp(halftone * 0.34 + grain + max(fiber, 0.0) + streak, 0.0, 0.42);
+  float alpha = clamp(halftone * 0.56 + grain + fiber, 0.0, 0.62);
   gl_FragColor = vec4(u_ink * alpha, alpha);
 }
 `;
@@ -379,7 +382,7 @@ export function WebGLCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-45"
+      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-55"
     />
   );
 }

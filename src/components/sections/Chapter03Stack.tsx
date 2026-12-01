@@ -107,26 +107,25 @@ export function Chapter03Stack() {
         {/* Sticky Stacking Card Deck (or clean vertical stack when motion is off) */}
         <ol
           className={cn(
-            "relative flex flex-col",
-            motionEnabled ? "gap-6 pb-8" : "gap-5"
+            "relative flex flex-col pb-24 sm:pb-32",
+            motionEnabled ? "gap-6" : "gap-5"
           )}
         >
           {stackLayers.map((layer, index) => {
             const isFinalLayer = index === stackLayers.length - 1;
+            const depthStyle: React.CSSProperties = {
+              "--stack-i": index,
+              backgroundColor:
+                "color-mix(in srgb, var(--bg-panel), var(--ink-primary) calc(3% + var(--stack-i, 0) * 1.5%))",
+              ...(motionEnabled ? { zIndex: index + 1 } : {}),
+            } as React.CSSProperties;
 
             return (
               <li
                 key={layer.number}
-                style={
-                  motionEnabled
-                    ? ({
-                        "--stack-i": index,
-                        zIndex: index + 1,
-                      } as React.CSSProperties)
-                    : undefined
-                }
+                style={depthStyle}
                 className={cn(
-                  "stack-layer-card origin-top border border-[#111111] bg-[var(--bg-panel)] p-5 text-[var(--ink-primary)] sm:p-8",
+                  "stack-layer-card origin-top border border-[#111111] p-5 text-[var(--ink-primary)] sm:p-8",
                   motionEnabled ? "stack-layer-sticky" : "relative"
                 )}
               >

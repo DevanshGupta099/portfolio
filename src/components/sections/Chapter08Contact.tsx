@@ -26,6 +26,8 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
   const ch08 = chapters[7];
 
   const [emailUser, emailDomain] = contact.email.split("@");
+  const emailUserChars = Array.from(emailUser ?? "");
+  const emailDomainChars = Array.from(`@${emailDomain ?? ""}`);
 
   useEffect(() => {
     return () => {
@@ -48,9 +50,9 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power3.out",
+          duration: 0.5,
+          stagger: 0.083,
+          ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -124,12 +126,12 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
         }}
       />
 
-      <div className="mx-auto max-w-7xl px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24 lg:px-12">
+      <div className="mx-auto max-w-7xl px-5 pt-24 pb-16 sm:px-8 sm:pt-32 sm:pb-24 lg:px-12 lg:pt-36">
         {/* Chapter Header */}
         <header className="relative mb-12 sm:mb-16">
           <span
             aria-hidden="true"
-            className="font-display-manga pointer-events-none absolute -top-8 right-0 text-[7.5rem] leading-none text-transparent opacity-15 select-none sm:text-[13rem] lg:text-[17rem]"
+            className="font-display-manga pointer-events-none absolute -top-6 right-0 text-[7.5rem] leading-none text-transparent opacity-15 select-none sm:-top-8 sm:text-[13rem] lg:text-[17rem]"
             style={{ WebkitTextStroke: "1.5px var(--bg-paper)" }}
           >
             08
@@ -176,10 +178,42 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
 
             <a
               href={`mailto:${contact.email}`}
-              className="font-display-manga mt-2 inline-block max-w-full break-words text-[clamp(1.75rem,5.2vw,4.75rem)] leading-[1.06] text-[var(--bg-paper)] underline decoration-[var(--accent-vermilion)] decoration-[0.07em] underline-offset-[0.14em] transition-colors hover:text-[var(--accent-vermilion)]"
+              data-cursor="WRITE"
+              aria-label={`Email ${contact.email}`}
+              className="group/email font-display-manga mt-2 inline-block w-fit max-w-full break-words pt-2 text-[clamp(1.65rem,4.5vw,4.5rem)] leading-[1.08] text-[var(--bg-paper)] underline decoration-[var(--accent-vermilion)] decoration-[0.07em] underline-offset-[0.16em] transition-colors hover:text-[var(--accent-vermilion)]"
             >
-              {emailUser}
-              <wbr />@{emailDomain}
+              <span aria-hidden="true" className="inline">
+                {emailUserChars.map((char, idx) => (
+                  <span
+                    key={`u-${idx}`}
+                    style={{
+                      transitionTimingFunction: "var(--ease-slam)",
+                      transitionDelay: motionEnabled ? `${idx * 16}ms` : "0ms",
+                    }}
+                    className="inline-block transition-transform duration-200 group-hover/email:-translate-y-2 group-hover/email:text-[var(--accent-vermilion)] group-focus-visible/email:-translate-y-2"
+                  >
+                    {char}
+                  </span>
+                ))}
+                <wbr />
+                {emailDomainChars.map((char, idx) => {
+                  const totalIdx = emailUserChars.length + idx;
+                  return (
+                    <span
+                      key={`d-${idx}`}
+                      style={{
+                        transitionTimingFunction: "var(--ease-slam)",
+                        transitionDelay: motionEnabled
+                          ? `${totalIdx * 16}ms`
+                          : "0ms",
+                      }}
+                      className="inline-block transition-transform duration-200 group-hover/email:-translate-y-2 group-hover/email:text-[var(--accent-vermilion)] group-focus-visible/email:-translate-y-2"
+                    >
+                      {char}
+                    </span>
+                  );
+                })}
+              </span>
             </a>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -232,6 +266,7 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer me"
+                data-cursor="VISIT"
                 className="group flex flex-col justify-between gap-3 border-b border-[var(--bg-paper)]/25 px-3 py-5 transition-colors hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)] sm:border-t sm:px-4"
               >
                 <div className="flex items-center justify-between gap-2">

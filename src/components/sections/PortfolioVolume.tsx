@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Chapter01Opening } from "@/components/sections/Chapter01Opening";
 import { Chapter02Work } from "@/components/sections/Chapter02Work";
 import { Chapter03Stack } from "@/components/sections/Chapter03Stack";
+import { IntermissionBand } from "@/components/sections/IntermissionBand";
 import { Chapter04Story } from "@/components/sections/Chapter04Story";
 import { Chapter05Experience } from "@/components/sections/Chapter05Experience";
 import { Chapter06Receipts } from "@/components/sections/Chapter06Receipts";
@@ -51,6 +52,7 @@ export function PortfolioVolume() {
       <Chapter01Opening onStartProject={() => openInquiry("Full stack build")} />
       <Chapter02Work />
       <Chapter03Stack />
+      <IntermissionBand />
       <Chapter04Story />
       <Chapter05Experience onStartProject={() => openInquiry("Full stack build")} />
       <Chapter06Receipts />

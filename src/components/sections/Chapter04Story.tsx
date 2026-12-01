@@ -27,10 +27,8 @@ export function Chapter04Story() {
   useGSAP(
     () => {
       if (!motionEnabled) {
-        gsap.set(".story-beat, .story-snap", {
+        gsap.set([".story-beat", ".story-snap", ".beat-stamp"], {
           clearProps: "all",
-          opacity: 1,
-          y: 0,
         });
         return;
       }
@@ -41,9 +39,9 @@ export function Chapter04Story() {
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power3.out",
+          duration: 0.5,
+          stagger: 0.083,
+          ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: ".story-grid",
@@ -54,14 +52,32 @@ export function Chapter04Story() {
       );
 
       gsap.fromTo(
+        ".beat-stamp",
+        { scale: 1.5, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.25,
+          stagger: 0.083,
+          ease: "steps(4)",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: ".story-grid",
+            start: "top 84%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         ".story-snap",
-        { y: 26, opacity: 0 },
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.52,
-          stagger: 0.09,
-          ease: "back.out(1.25)",
+          duration: 0.5,
+          stagger: 0.083,
+          ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: ".snaps-grid",
@@ -83,7 +99,7 @@ export function Chapter04Story() {
     >
       <div className="mx-auto max-w-7xl px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24 lg:px-12">
         {/* Chapter Header */}
-        <header className="relative mb-12 sm:mb-16">
+        <header className="relative isolate mb-12 sm:mb-16">
           <span
             aria-hidden="true"
             className="font-display-manga outline-text pointer-events-none absolute -top-8 right-0 -z-10 text-[7.5rem] leading-none opacity-15 select-none sm:text-[13rem] lg:text-[17rem]"
@@ -127,7 +143,7 @@ export function Chapter04Story() {
                 className={cn(
                   "story-beat relative flex flex-col justify-between overflow-hidden border border-[var(--ink-primary)] p-6 sm:p-8",
                   isMotto
-                    ? "bg-[var(--ink-primary)] text-[var(--bg-paper)]"
+                    ? "bg-[var(--ink-primary)] pb-9 text-[var(--bg-paper)] sm:pb-11"
                     : "bg-[var(--bg-panel)] text-[var(--ink-primary)]",
                   isQuote && "min-h-[16rem] justify-center",
                   spanClass
@@ -136,7 +152,7 @@ export function Chapter04Story() {
                 {/* Beat Number Corner Stamp */}
                 <span
                   className={cn(
-                    "self-start px-2.5 py-0.5 font-mono text-xs font-bold",
+                    "beat-stamp self-start px-2.5 py-0.5 font-mono text-xs font-bold",
                     isMotto
                       ? "bg-[var(--bg-paper)] text-[var(--ink-primary)]"
                       : "bg-[var(--ink-primary)] text-[var(--bg-paper)]"
@@ -171,8 +187,8 @@ export function Chapter04Story() {
                 )}
 
                 {isMotto && (
-                  <div className="my-auto pt-8">
-                    <p className="font-display-manga text-5xl leading-[0.9] sm:text-6xl lg:text-7xl">
+                  <div className="my-auto pt-8 pb-3 sm:pt-10 sm:pb-4">
+                    <p className="font-display-manga text-5xl leading-[0.96] sm:text-6xl lg:text-7xl">
                       Shipping{" "}
                       <span
                         aria-hidden="true"
