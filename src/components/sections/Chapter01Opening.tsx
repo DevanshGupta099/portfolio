@@ -1,16 +1,23 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CustomEase } from "gsap/CustomEase";
 import { useGSAP } from "@gsap/react";
-import { ArrowRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { useMotion } from "@/components/core/MotionContext";
 import { useLenis } from "@/components/core/LenisProvider";
+import { WebGLCanvas } from "@/components/core/WebGLCanvas";
 import { LivingArtCanvas } from "@/components/core/LivingArtCanvas";
-import { CrossedMarqueePair } from "@/components/ui/MarqueeRibbon";
 
-gsap.registerPlugin(useGSAP);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, CustomEase, useGSAP);
+  CustomEase.create("slam", ".16,1,.3,1");
+}
+
+const F = (n: number) => n / 24;
+const CHAR_WEIGHTS = [-0.7, 0.5, -0.25, 1, -0.9, 0.35, -0.55, 0.8, -0.3];
 
 export interface Chapter01OpeningProps {
   onStartProject?: () => void;
@@ -22,69 +29,163 @@ export function Chapter01Opening({ onStartProject }: Chapter01OpeningProps) {
   const { scrollTo } = useLenis();
   const { hero, chapters } = portfolioData;
   const ch01 = chapters[0];
-  const displayLocation = hero.location.replace(/,\s*India$/i, "");
+
+  const firstChars = Array.from(hero.firstName);
+  const lastChars = Array.from(hero.lastName);
+
+  // Desktop per-character 3D mouse parallax on hero display letters
+  useEffect(() => {
+    if (!motionEnabled) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const fineDesktop = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (min-width: 900px)"
+    ).matches;
+    if (!fineDesktop) return;
+
+    const chars = Array.from(section.querySelectorAll<HTMLElement>(".hero__ch"));
+    if (!chars.length) return;
+
+    const controllers = chars.map((ch, idx) => {
+      const w = CHAR_WEIGHTS[idx % CHAR_WEIGHTS.length];
+      gsap.set(ch, { transformPerspective: 700 });
+      return {
+        w,
+        xTo: gsap.quickTo(ch, "x", { duration: 0.45, ease: "power3" }),
+        yTo: gsap.quickTo(ch, "y", { duration: 0.45, ease: "power3" }),
+        ryTo: gsap.quickTo(ch, "rotationY", { duration: 0.45, ease: "power3" }),
+      };
+    });
+
+    const onMove = (e: PointerEvent) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      for (const ctrl of controllers) {
+        ctrl.xTo(nx * 10 * ctrl.w);
+        ctrl.yTo(ny * 8 * ctrl.w);
+        ctrl.ryTo(nx * 9 * ctrl.w);
+      }
+    };
+
+    const onLeave = () => {
+      for (const ctrl of controllers) {
+        ctrl.xTo(0);
+        ctrl.yTo(0);
+        ctrl.ryTo(0);
+      }
+    };
+
+    section.addEventListener("pointermove", onMove, { passive: true });
+    section.addEventListener("pointerleave", onLeave);
+    return () => {
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
+    };
+  }, [motionEnabled]);
 
   useGSAP(
     () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
       if (!motionEnabled) {
-        gsap.set([".hero-line", ".hero-fade", ".hero-slash"], {
-          clearProps: "all",
-        });
+        gsap.set(
+          [
+            ".hero__slash",
+            ".hero__art",
+            ".hero__canvas",
+            ".hero__top",
+            ".hero__foot",
+            ".hero__name-wrap",
+          ],
+          { clearProps: "all" }
+        );
         return;
       }
 
-      const playEntrance = () => {
-        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-
+      // Intro reveal once preloader completes (or immediately on revisit)
+      const playIntro = () => {
+        const tl = gsap.timeline({ defaults: { ease: "slam" } });
         tl.fromTo(
-          ".hero-line",
-          { yPercent: 108 },
+          ".hero__slash",
+          { scaleX: 0, opacity: 0 },
           {
-            yPercent: 0,
-            duration: 0.72,
-            stagger: 0.1,
-            clearProps: "transform",
-          }
+            scaleX: 1,
+            opacity: 1,
+            transformOrigin: "left center",
+            duration: F(14),
+            clearProps: "transform,opacity",
+          },
+          0
         )
           .fromTo(
-            ".hero-slash",
-            { scaleX: 0, opacity: 0 },
-            {
-              scaleX: 1,
-              opacity: 0.9,
-              transformOrigin: "left center",
-              duration: 0.5,
-              ease: "power3.inOut",
-              clearProps: "transform,opacity",
-            },
-            0.08
-          )
-          .fromTo(
-            ".hero-fade",
-            { y: 16, opacity: 0 },
+            ".hero__art",
+            { y: 26, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.5,
-              stagger: 0.07,
-              ease: "power3.out",
+              duration: F(15),
               clearProps: "transform,opacity",
             },
-            0.18
+            F(2)
+          )
+          .fromTo(
+            "[data-intro]",
+            { y: 20, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: F(12),
+              stagger: F(2),
+              clearProps: "transform,opacity",
+            },
+            F(3)
           );
       };
 
-      const preloaderActive = Boolean(
-        document.querySelector('[data-preloader="true"]')
-      );
-
-      if (preloaderActive) {
-        const onIntro = () => playEntrance();
+      if (document.documentElement.hasAttribute("data-loading")) {
+        const onIntro = () => playIntro();
         window.addEventListener("dg:intro", onIntro, { once: true });
         return () => window.removeEventListener("dg:intro", onIntro);
       }
 
-      playEntrance();
+      playIntro();
+
+      // Desktop smooth non-pinned multi-layer parallax scrub (matches reference scroll feel)
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 900px)", () => {
+        const scrollTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+
+        scrollTl
+          .to(
+            ".hero__name",
+            { yPercent: -4, duration: 1, ease: "none" },
+            0
+          )
+          .to(
+            ".hero__slash",
+            { yPercent: 14, rotate: -1.5, duration: 1, ease: "none" },
+            0
+          )
+          .to(
+            ".hero__art",
+            { scale: 1.05, yPercent: 4, duration: 1, ease: "none" },
+            0
+          )
+          .to(
+            ".hero__canvas",
+            { yPercent: 12, duration: 1, ease: "none" },
+            0
+          );
+      });
     },
     { scope: sectionRef, dependencies: [motionEnabled], revertOnUpdate: true }
   );
@@ -113,176 +214,135 @@ export function Chapter01Opening({ onStartProject }: Chapter01OpeningProps) {
       id="opening"
       ref={sectionRef}
       aria-labelledby="hero-title"
-      className="relative z-10 flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-x-clip border-b border-[var(--ink-primary)]"
+      className="hero on-paper z-[1]"
     >
-      {/* Main Above-the-Fold Stage */}
-      <div className="relative flex flex-1 flex-col justify-center">
-        {/* Bottom-Right 12fps Animated Manga Character Plate (behind text on mobile/tablet, above crimson brush slash on desktop at z-20) */}
-        <div
+      {/* Hero-scoped WebGL Halftone & Horizontal Wind Streaks */}
+      <WebGLCanvas />
+
+      {/* 12fps Living Ink Hero Character Silhouette */}
+      <div className="hero__art" aria-hidden="true">
+        <LivingArtCanvas src="/art/hero-character.webp" />
+      </div>
+
+      {/* Top Eyebrow */}
+      <div className="hero__top" data-intro="">
+        <span lang="ja" className="hero__kanji jp">
+          {ch01.kanji}
+        </span>
+        <span className="label text-[var(--mute)]">Chapter {ch01.no}</span>
+        <span className="hero__role-wrap">
+          <span aria-hidden="true" className="hero__rule" />
+          <p className="label text-[var(--accent)]">
+            {hero.role} · {hero.location}
+          </p>
+        </span>
+      </div>
+
+      {/* Monumental Hero Name + Confined Crimson Brush Slash + Preloader Liquid-Ink Wave Mask */}
+      <div className="hero__name-wrap">
+        {/* Crimson Displaced Brushstroke Slash — bold upward diagonal strictly behind Line 2 & character */}
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 z-[2] h-[54%] w-[78%] opacity-[0.18] sm:h-[70%] sm:w-[54%] sm:opacity-30 md:h-[78%] md:w-[48%] md:opacity-35 lg:z-20 lg:h-[92%] lg:w-[45%] lg:opacity-100"
+          focusable="false"
+          viewBox="0 0 1300 320"
+          preserveAspectRatio="none"
+          className="hero__slash"
         >
-          <LivingArtCanvas src="/art/hero-character.webp" />
-        </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-6 lg:px-12">
-          {/* Top-Left Inline Chapter Stamp + 32px Accent Rule + Role/Location */}
-          <div className="hero-fade flex flex-wrap items-center gap-3 lg:max-w-[64%]">
-            <span className="inline-flex items-baseline gap-2">
-              <span
-                lang="ja"
-                className="font-kanji-stamp text-base text-[var(--accent-vermilion)] sm:text-lg"
-              >
-                {ch01.kanji}
-              </span>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ink-secondary)]">
-                Chapter {ch01.no}
-              </span>
-            </span>
-
-            <span
-              aria-hidden="true"
-              className="inline-block h-[1.5px] w-8 shrink-0 bg-[var(--accent-vermilion)]"
-            />
-
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)]">
-              {hero.role} · {displayLocation}
-            </p>
-          </div>
-
-          {/* Monumental Anton Headline + Jagged Crimson Brush Slash Through GUPTA */}
-          <div className="relative isolate mt-3 sm:mt-4">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 1300 320"
-              preserveAspectRatio="none"
-              className="hero-slash pointer-events-none absolute top-[46%] -left-[6vw] z-0 h-[46%] w-[112vw] overflow-visible fill-[var(--accent-vermilion)] opacity-90 mix-blend-multiply"
+          <defs>
+            <filter
+              id="hero-brush-edge"
+              x="-8%"
+              y="-35%"
+              width="116%"
+              height="170%"
             >
-              <defs>
-                <filter
-                  id="hero-brush-edge"
-                  x="-10%"
-                  y="-45%"
-                  width="120%"
-                  height="190%"
-                >
-                  <feTurbulence
-                    type="fractalNoise"
-                    baseFrequency="0.018 0.09"
-                    numOctaves="3"
-                    seed="7"
-                  />
-                  <feDisplacementMap in="SourceGraphic" scale="36" />
-                </filter>
-              </defs>
-              <path
-                filter="url(#hero-brush-edge)"
-                d="M-20 205 L1320 35 L1320 112 L-20 285 Z"
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.018 0.085"
+                numOctaves="3"
+                seed="7"
               />
-            </svg>
+              <feDisplacementMap in="SourceGraphic" scale="38" />
+            </filter>
+          </defs>
+          <path
+            filter="url(#hero-brush-edge)"
+            d="M-20 228 L1320 44 L1320 128 L-20 304 Z"
+          />
+        </svg>
 
-            <h1
-              id="hero-title"
-              className="font-display-manga relative z-10 text-[clamp(3.35rem,11vw,9.75rem)] leading-[0.86] tracking-[-0.01em] select-none"
-            >
-              <span className="block overflow-hidden">
-                <span className="hero-line block text-[var(--ink-primary)]">
-                  {hero.firstName}
-                </span>
+        <h1 id="hero-title" className="hero__name">
+          <span className="hero__line text-[var(--ink)]">
+            {firstChars.map((ch, idx) => (
+              <span key={`f-${idx}`} className="hero__ch">
+                {ch}
               </span>
-              <span className="block overflow-hidden sm:ml-14 md:ml-24">
-                <span className="hero-line outline-text block">
-                  {hero.lastName}
-                </span>
+            ))}
+          </span>
+          <span className="hero__line hero__line--b outline-text">
+            {lastChars.map((ch, idx) => (
+              <span key={`l-${idx}`} className="hero__ch">
+                {ch}
               </span>
-            </h1>
-          </div>
+            ))}
+          </span>
+        </h1>
 
-          {/* Tagline + Tight 2-Column Bottom Row (Stacked CTAs + Compact Key-Value Meta Grid) */}
-          <div className="hero-fade mt-4 lg:mt-5 lg:max-w-[56%]">
-            <p className="font-serif-quote max-w-xl text-2xl leading-[1.08] sm:text-3xl lg:text-[2.25rem]">
-              {hero.tagline}{" "}
-              <em className="italic text-[var(--accent-vermilion)]">
-                {hero.taglineHighlight}
-              </em>
-            </p>
-
-            <div className="mt-5 grid grid-cols-1 gap-6 border-t border-[var(--border-ink)] pt-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-7">
-              {/* Left Column: Stacked CTAs */}
-              <div className="flex flex-col items-stretch gap-2.5 sm:w-48 shrink-0">
-                <a
-                  href="#work"
-                  onClick={handleWorkClick}
-                  style={{
-                    clipPath:
-                      "polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
-                  }}
-                  className="group inline-flex items-center justify-between gap-2.5 bg-[var(--ink-primary)] px-5 py-3 pr-6 font-sans text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--bg-paper)] transition-colors hover:bg-[var(--accent-vermilion)] hover:text-[var(--ink-on-accent)]"
-                >
-                  <span>View the work</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                  />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleStartProject}
-                  className="inline-flex cursor-pointer items-center justify-center border border-[var(--ink-primary)] bg-[var(--bg-panel)] px-5 py-2.5 font-sans text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)]"
-                >
-                  Start a project
-                </button>
-              </div>
-
-              {/* Right Column (Middle-Left of Viewport, Clear of Character): Compact Vertical 2-Col Key-Value Grid */}
-              <dl className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 sm:border-l sm:border-[var(--border-ink)] sm:pl-6">
-                <dt className="pt-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                  Now
-                </dt>
-                <dd className="font-sans text-xs leading-snug font-medium text-[var(--ink-primary)]">
-                  {hero.currentRole}
-                </dd>
-
-                <dt className="pt-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                  Stack
-                </dt>
-                <dd className="font-mono text-[11px] leading-snug text-[var(--ink-primary)]">
-                  {hero.coreStack.join(" · ")}
-                </dd>
-
-                <dt className="pt-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                  Status
-                </dt>
-                <dd className="flex items-center gap-2 font-sans text-xs leading-snug font-medium text-[var(--ink-primary)]">
-                  <span
-                    className="relative flex h-2 w-2 shrink-0"
-                    aria-hidden="true"
-                  >
-                    {motionEnabled && (
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-live)] opacity-75" />
-                    )}
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-live)]" />
-                  </span>
-                  <span>{hero.availabilityStatus}</span>
-                </dd>
-              </dl>
-            </div>
+        {/* Preloader Outlined Mask (drains upward via 13-point sine polygon) */}
+        <div className="hero__inkmask" aria-hidden="true">
+          <div className="hero__name">
+            <span className="hero__line outline-text">{hero.firstName}</span>
+            <span className="hero__line hero__line--b outline-text">
+              {hero.lastName}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Criss-Crossed Tilted Anton Display Tapes */}
-      <CrossedMarqueePair
-        topItems={hero.marqueeStack}
-        bottomItems={hero.marqueeTaglines}
-        topVariant="ink"
-        bottomVariant="paper"
-        topDirection="left"
-        bottomDirection="right"
-        className="z-20 -mb-10 sm:-mb-12"
-      />
+      {/* Tight 2-Column Foot: Lede + Magnetic CTAs left, Meta Table right */}
+      <div className="hero__foot" data-intro="">
+        <div>
+          <p className="hero__lede">
+            {hero.tagline}{" "}
+            <em className="accent italic">{hero.taglineHighlight}</em>
+          </p>
+          <div className="hero__cta">
+            <a
+              href="#work"
+              onClick={handleWorkClick}
+              data-magnetic="true"
+              className="btn"
+            >
+              <span>View the work</span>
+              <span aria-hidden="true" className="btn__arrow">
+                →
+              </span>
+            </a>
+            <button
+              type="button"
+              onClick={handleStartProject}
+              data-magnetic="true"
+              className="btn--ghost"
+            >
+              Start a project
+            </button>
+          </div>
+        </div>
+
+        <dl className="hero__meta">
+          <dt>Now</dt>
+          <dd>{hero.currentRole}</dd>
+
+          <dt>Stack</dt>
+          <dd>{hero.coreStack.join(" · ")}</dd>
+
+          <dt>Status</dt>
+          <dd>
+            <span aria-hidden="true" className="status-dot" />
+            {hero.availabilityStatus}
+          </dd>
+        </dl>
+      </div>
     </section>
   );
 }

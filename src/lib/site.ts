@@ -3,5 +3,5 @@
  */
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://devanshgupta099-portfolio.netlify.app"
+  "https://devanshguptaportfolio.vercel.app"
 ).replace(/\/$/, "");

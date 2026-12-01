@@ -1,134 +1,71 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import gsap from "gsap";
 import { useMotion } from "./MotionContext";
 import { cn } from "@/lib/utils";
 
-const DOT_LERP = 0.52;
-const RING_LERP = 0.2;
-
-type BadgeLabel = "OPEN" | "WRITE";
-type SurfaceTone = "paper" | "ink" | "accent";
-
 export function CustomCursor() {
-  const dotRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  const cursorRef = useRef<HTMLDivElement | null>(null);
+  const lastPosRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: -100,
+    y: -100,
+    active: false,
+  });
   const { motionEnabled } = useMotion();
   const [finePointer, setFinePointer] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [badgeLabel, setBadgeLabel] = useState<BadgeLabel | null>(null);
-  const [isInteractive, setIsInteractive] = useState(false);
-  const [surfaceTone, setSurfaceTone] = useState<SurfaceTone>("paper");
+  const [mode, setMode] = useState<"default" | "link" | "label">("default");
+  const [labelText, setLabelText] = useState("");
 
   useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine)");
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
     setFinePointer(mq.matches);
 
-    const handleChange = (e: MediaQueryListEvent) => {
-      setFinePointer(e.matches);
-    };
-    mq.addEventListener("change", handleChange);
-    return () => mq.removeEventListener("change", handleChange);
+    const onChange = (e: MediaQueryListEvent) => setFinePointer(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  // Reset hover badge/link state whenever the route changes
+  useEffect(() => {
+    setMode("default");
+    setLabelText("");
+  }, [pathname]);
 
   useEffect(() => {
     if (!finePointer || !motionEnabled) {
       setVisible(false);
-      setBadgeLabel(null);
-      setIsInteractive(false);
+      setMode("default");
+      setLabelText("");
       return;
     }
 
-    let rafId = 0;
-    let hasMoved = false;
-    let targetX = -100;
-    let targetY = -100;
-    let dotX = -100;
-    let dotY = -100;
-    let ringX = -100;
-    let ringY = -100;
-    let lastBadge: BadgeLabel | null = null;
-    let lastInteractive = false;
-    let lastTone: SurfaceTone = "paper";
+    const el = cursorRef.current;
+    if (!el) return;
 
-    const applyTransforms = () => {
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
-      }
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      }
-    };
+    const xTo = gsap.quickTo(el, "x", { duration: 0.3, ease: "power3" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.3, ease: "power3" });
 
-    const tick = () => {
-      dotX += (targetX - dotX) * DOT_LERP;
-      dotY += (targetY - dotY) * DOT_LERP;
-      ringX += (targetX - ringX) * RING_LERP;
-      ringY += (targetY - ringY) * RING_LERP;
+    let initialized = false;
+    let scrollRaf = 0;
 
-      const dotDelta = Math.hypot(targetX - dotX, targetY - dotY);
-      const ringDelta = Math.hypot(targetX - ringX, targetY - ringY);
+    const syncFromTarget = (target: Element | null) => {
+      const labelHost = target?.closest("[data-cursor]");
+      const rawLabel = labelHost?.getAttribute("data-cursor")?.trim() ?? "";
 
-      if (dotDelta <= 0.08) {
-        dotX = targetX;
-        dotY = targetY;
-      }
-      if (ringDelta <= 0.08) {
-        ringX = targetX;
-        ringY = targetY;
-      }
-
-      applyTransforms();
-
-      if (dotDelta > 0.08 || ringDelta > 0.08) {
-        rafId = window.requestAnimationFrame(tick);
+      if (rawLabel) {
+        setMode("label");
+        setLabelText(rawLabel);
+      } else if (target?.closest("a, button, [role='button'], summary")) {
+        setMode("link");
+        setLabelText("");
       } else {
-        rafId = 0;
+        setMode("default");
+        setLabelText("");
       }
-    };
-
-    const startTick = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    const resolveCursorState = (
-      target: EventTarget | null
-    ): { badge: BadgeLabel | null; interactive: boolean; tone: SurfaceTone } => {
-      if (!(target instanceof Element)) {
-        return { badge: null, interactive: false, tone: "paper" };
-      }
-
-      let tone: SurfaceTone = "paper";
-      if (target.closest("#services")) {
-        tone = "accent";
-      } else if (target.closest("#stack, #contact, footer")) {
-        tone = "ink";
-      }
-
-      // External links inside project panels keep subtle link ring scale-up
-      const anchorOrBtn = target.closest("a, button, [role='button'], summary");
-      const cursorHost = target.closest("[data-cursor]");
-      const rawBadge = cursorHost?.getAttribute("data-cursor")?.trim().toUpperCase();
-
-      if (
-        anchorOrBtn &&
-        anchorOrBtn.matches("a[target='_blank']") &&
-        !anchorOrBtn.hasAttribute("data-cursor")
-      ) {
-        return { badge: null, interactive: true, tone };
-      }
-
-      if (rawBadge === "OPEN" || rawBadge === "WRITE") {
-        return { badge: rawBadge, interactive: true, tone };
-      }
-
-      return {
-        badge: null,
-        interactive: Boolean(anchorOrBtn),
-        tone,
-      };
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -136,130 +73,70 @@ export function CustomCursor() {
         return;
       }
 
-      targetX = e.clientX;
-      targetY = e.clientY;
+      lastPosRef.current = { x: e.clientX, y: e.clientY, active: true };
 
-      if (!hasMoved) {
-        hasMoved = true;
-        dotX = targetX;
-        dotY = targetY;
-        ringX = targetX;
-        ringY = targetY;
-        applyTransforms();
+      if (!initialized) {
+        initialized = true;
+        gsap.set(el, { x: e.clientX, y: e.clientY });
         setVisible(true);
       } else {
+        xTo(e.clientX);
+        yTo(e.clientY);
         setVisible((prev) => (prev ? prev : true));
       }
 
-      const next = resolveCursorState(e.target);
-      if (next.badge !== lastBadge) {
-        lastBadge = next.badge;
-        setBadgeLabel(next.badge);
-      }
-      if (next.interactive !== lastInteractive) {
-        lastInteractive = next.interactive;
-        setIsInteractive(next.interactive);
-      }
-      if (next.tone !== lastTone) {
-        lastTone = next.tone;
-        setSurfaceTone(next.tone);
-      }
-
-      startTick();
+      syncFromTarget(e.target instanceof Element ? e.target : null);
     };
 
-    const handleMouseLeave = () => {
+    const handleScroll = () => {
+      if (!lastPosRef.current.active || scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        const { x, y } = lastPosRef.current;
+        const under = document.elementFromPoint(x, y);
+        syncFromTarget(under);
+      });
+    };
+
+    const handleLeave = () => {
+      lastPosRef.current.active = false;
       setVisible(false);
+      setMode("default");
+      setLabelText("");
     };
 
-    const handleMouseEnter = () => {
-      if (hasMoved) setVisible(true);
+    const handleEnter = () => {
+      if (initialized) setVisible(true);
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
+    document.addEventListener("mouseenter", handleEnter);
 
     return () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
       window.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mouseleave", handleLeave);
+      document.removeEventListener("mouseenter", handleEnter);
     };
   }, [finePointer, motionEnabled]);
 
   if (!finePointer || !motionEnabled) return null;
 
-  const hasBadge = Boolean(badgeLabel);
-
-  const dotColorClass =
-    surfaceTone === "accent"
-      ? "bg-[var(--ink-on-accent)]"
-      : "bg-[var(--accent-vermilion)]";
-
-  const ringBaseColorClass =
-    surfaceTone === "ink"
-      ? "border-[var(--bg-paper)]/45"
-      : surfaceTone === "accent"
-        ? "border-[var(--ink-on-accent)]/55"
-        : "border-[var(--ink-primary)]/40";
-
-  const ringHoverColorClass =
-    surfaceTone === "accent"
-      ? "border-[var(--ink-on-accent)]"
-      : "border-[var(--accent-vermilion)]";
-
   return (
-    <>
-      {/* Outer Smooth-Lerp Ring / 64px Circular Action Badge */}
-      <div
-        ref={ringRef}
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none fixed top-0 left-0 z-[70] will-change-transform",
-          visible ? "opacity-100" : "opacity-0"
-        )}
-      >
-        <span
-          style={{
-            transitionTimingFunction: "var(--ease-slam)",
-          }}
-          className={cn(
-            "inline-flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-[240ms]",
-            hasBadge
-              ? "h-16 w-16 bg-[var(--accent-vermilion)] text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)] ring-1 ring-white/25"
-              : isInteractive
-                ? cn("h-10 w-10 border", ringHoverColorClass)
-                : cn("h-7 w-7 border", ringBaseColorClass)
-          )}
-        >
-          {hasBadge && (
-            <span className="font-mono text-[11px] leading-none font-bold tracking-[0.14em] uppercase text-white">
-              {badgeLabel}
-            </span>
-          )}
-        </span>
-      </div>
-
-      {/* Inner Crisp 6px Accent Dot */}
-      <div
-        ref={dotRef}
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none fixed top-0 left-0 z-[71] will-change-transform transition-opacity duration-150",
-          visible && !hasBadge ? "opacity-100" : "opacity-0"
-        )}
-      >
-        <span
-          className={cn(
-            "block h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-150",
-            dotColorClass,
-            isInteractive && !hasBadge ? "scale-75" : "scale-100"
-          )}
-        />
-      </div>
-    </>
+    <div
+      ref={cursorRef}
+      aria-hidden="true"
+      className={cn(
+        "cursor",
+        visible && "is-visible",
+        mode === "link" && "is-link",
+        mode === "label" && "is-label"
+      )}
+    >
+      <span className="cursor__label">{labelText}</span>
+    </div>
   );
 }

@@ -276,21 +276,19 @@ export const portfolioData: PortfolioData = {
     lastName: "Gupta",
     name: "Devansh Gupta",
     role: "Full-Stack & Applied AI Engineer",
-    location: "Bengaluru & New Delhi, India",
-    tagline: "I architect full-stack systems and AI pipelines,",
-    taglineHighlight: "and ship them.",
-    currentRole:
-      "Full-Stack & AI/ML Intern @ CHRIST University · MCA (2026–28)",
+    location: "Bengaluru, India",
+    tagline: "I build every layer of a system,",
+    taglineHighlight: "and ship it.",
+    currentRole: "Full-Stack & AI/ML Intern, CHRIST Univ.",
     coreStack: [
       "Next.js",
       "TypeScript",
       "NestJS",
       "FastAPI",
       "PostgreSQL",
-      "pgvector",
       "Kafka",
     ],
-    availabilityStatus: "Open to Software & AI Engineering Roles",
+    availabilityStatus: "Open to Roles & Freelance",
     marqueeStack: [
       "Next.js 15/16",
       "TypeScript",
@@ -775,7 +773,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "01",
-      title: "Interface & 3D",
+      title: "Interface",
       subtitle: "What people touch",
       tools: [
         "Next.js 15/16",
@@ -796,7 +794,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "02",
-      title: "API & Messaging",
+      title: "APIs",
       subtitle: "What answers & streams",
       tools: [
         "NestJS 11",
@@ -817,7 +815,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "03",
-      title: "Data & Identity",
+      title: "Data",
       subtitle: "What remembers & guards",
       tools: [
         "PostgreSQL 16",
@@ -839,7 +837,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "04",
-      title: "Applied AI & RAG",
+      title: "AI",
       subtitle: "What reasons & retrieves",
       tools: [
         "Groq LPUs",
@@ -861,7 +859,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "05",
-      title: "Vision & Gateway",
+      title: "Vision",
       subtitle: "What perceives & enforces",
       tools: [
         "Depth Anything V2",
@@ -876,22 +874,21 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "06",
-      title: "Monorepo & Ship",
-      subtitle: "What builds & deploys",
+      title: "Ship",
+      subtitle: "What gets it live",
       tools: [
         "Turborepo",
-        "pnpm Workspaces",
-        "Docker Compose",
-        "Git & GitHub",
-        "Vercel & Render",
-        "Jest & Testing Library",
-        "Linux CLI",
+        "pnpm",
+        "Docker",
+        "GitHub",
+        "Vercel",
+        "Render",
+        "Jest",
       ],
       usedIn: [
-        "ContentPilot AI",
-        "Forgeline",
         "VeritasSupply",
-        "Nexus Content OS",
+        "Forgeline",
+        "ContentPilot AI",
         "conquer.ae",
       ],
     },

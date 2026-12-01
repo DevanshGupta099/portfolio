@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { ScrollChoreographer } from "@/components/core/ScrollChoreographer";
 import { Chapter01Opening } from "@/components/sections/Chapter01Opening";
 import { Chapter02Work } from "@/components/sections/Chapter02Work";
 import { Chapter03Stack } from "@/components/sections/Chapter03Stack";
@@ -24,10 +25,12 @@ export function PortfolioVolume() {
     useState<InquiryServiceCategory>("Full stack build");
 
   const { hero, receipts, services } = portfolioData;
-  const receiptMarqueeItems = receipts.map((r) => `${r.event} · ${r.rank}`);
+  const receiptMarqueeItems = receipts
+    .slice(0, 6)
+    .map((r) => `${r.rank} · ${r.projectBuilt}`);
   const serviceMarqueeItems = [
-    "Open to engineering roles",
     ...services.map((s) => s.title),
+    "Open to freelance",
   ];
 
   const openInquiry = useCallback(
@@ -38,7 +41,6 @@ export function PortfolioVolume() {
     []
   );
 
-  // Support global custom-event triggers from nested buttons as fallback
   useEffect(() => {
     const handleOpenEvent = (event: Event) => {
       event.preventDefault();
@@ -53,44 +55,45 @@ export function PortfolioVolume() {
   }, [openInquiry]);
 
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className="min-h-screen overflow-x-clip text-[var(--ink-primary)] focus:outline-none"
-    >
+    <main id="main" tabIndex={-1} className="focus:outline-none">
+      <ScrollChoreographer />
+
       <Chapter01Opening onStartProject={() => openInquiry("Full stack build")} />
+
+      <CrossedMarqueePair
+        topItems={hero.marqueeStack}
+        bottomItems={hero.marqueeTaglines}
+        theme="ink-paper"
+      />
+
       <Chapter02Work />
 
       <CrossedMarqueePair
-        topItems={hero.marqueeTaglines}
-        bottomItems={hero.marqueeStack}
-        topVariant="accent"
-        bottomVariant="paper"
-        topDirection="left"
-        bottomDirection="right"
-        className="z-20 -my-12 sm:-my-14"
+        topItems={hero.marqueeStack}
+        bottomItems={hero.marqueeTaglines}
+        theme="paper-ink"
       />
 
       <Chapter03Stack />
       <IntermissionBand />
       <Chapter04Story />
-      <Chapter05Experience onStartProject={() => openInquiry("Full stack build")} />
+      <Chapter05Experience
+        onStartProject={() => openInquiry("Full stack build")}
+      />
       <Chapter06Receipts />
 
       <CrossedMarqueePair
         topItems={receiptMarqueeItems}
         bottomItems={serviceMarqueeItems}
-        topVariant="ink"
-        bottomVariant="paper"
-        topDirection="left"
-        bottomDirection="right"
-        className="z-20 -my-12 sm:-my-14"
+        theme="ink-paper"
       />
 
       <Chapter07Services
         onStartProject={(service) => openInquiry(service ?? "Full stack build")}
       />
-      <Chapter08Contact onStartProject={() => openInquiry("Full stack build")} />
+      <Chapter08Contact
+        onStartProject={() => openInquiry("Full stack build")}
+      />
       <FooterColophon />
 
       <InquiryModal

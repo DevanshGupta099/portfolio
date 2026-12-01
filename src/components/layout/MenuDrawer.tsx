@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { X, ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { useLenis } from "@/components/core/LenisProvider";
 import { useMotion } from "@/components/core/MotionContext";
-import { cn } from "@/lib/utils";
+import {
+  applyTheme,
+  getActiveTheme,
+  subscribeTheme,
+  THEME_OPTIONS,
+  type ThemeId,
+} from "@/lib/theme";
 
 export interface MenuDrawerProps {
   isOpen: boolean;
@@ -14,39 +19,40 @@ export interface MenuDrawerProps {
 }
 
 export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [activeTheme, setActiveTheme] = useState<ThemeId>("blood");
   const pathname = usePathname();
   const router = useRouter();
   const { scrollTo, stop, start } = useLenis();
   const { motionEnabled, toggleMotion } = useMotion();
 
   useEffect(() => {
-    if (!isOpen) return;
+    setActiveTheme(getActiveTheme());
+    return subscribeTheme((theme) => setActiveTheme(theme));
+  }, []);
 
-    stop();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-    const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 30);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
+    if (isOpen) {
+      stop();
+      if (!dialog.open) {
+        dialog.showModal();
       }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = "hidden";
+    } else {
+      if (dialog.open) {
+        dialog.close();
+      }
+      document.body.style.overflow = "";
       start();
-    };
-  }, [isOpen, onClose, stop, start]);
+    }
 
-  if (!isOpen) return null;
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen, stop, start]);
 
   const handleChapterNavigate = (chapterId: string) => {
     onClose();
@@ -56,124 +62,111 @@ export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
       return;
     }
     window.requestAnimationFrame(() => {
-      scrollTo(`#${chapterId}`);
+      scrollTo(chapterId === "opening" ? 0 : `#${chapterId}`);
       window.history.replaceState(null, "", `#${chapterId}`);
     });
   };
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      className="menu"
       aria-label="Volume 01 — Contents"
-      className="fixed inset-0 z-[60] flex flex-col justify-between overflow-y-auto bg-[#111111] px-5 py-6 text-[#F4F1EA] sm:px-10 sm:py-8"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
     >
-      {/* Top Bar */}
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-[#F4F1EA]/20 pb-4">
-        <div className="flex items-center gap-3">
-          <span className="font-kanji-stamp text-base text-[var(--accent-vermilion)]">
+      <div className="menu__head">
+        <span className="label flex items-center gap-2.5 text-[var(--paper)]">
+          <span lang="ja" className="jp text-base text-[var(--accent-hi)]">
             目次
           </span>
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F4F1EA]/80">
-            Volume 01 — Contents
-          </span>
-        </div>
+          <span>Volume 01 — Contents</span>
+        </span>
 
         <button
-          ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-2 border border-[#F4F1EA]/30 px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F4F1EA] transition-colors hover:border-[var(--accent-vermilion)] hover:bg-[var(--accent-vermilion)] hover:text-[#FAF8F3]"
+          className="label cursor-pointer border-2 border-[var(--paper)] px-3 py-1.5 text-[var(--paper)] transition-colors hover:bg-[var(--paper)] hover:text-[var(--ink)]"
         >
-          <span>Close</span>
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
+          Close ✕
         </button>
       </div>
 
-      {/* 8-Chapter Bordered Grid */}
-      <nav
-        aria-label="Volume 01 Chapters"
-        className="mx-auto my-8 w-full max-w-6xl"
-      >
-        <ol className="grid grid-cols-1 border-t border-l border-[#F4F1EA]/20 sm:grid-cols-2 lg:grid-cols-4">
-          {portfolioData.chapters.map((chapter) => (
-            <li
-              key={chapter.id}
-              className="border-r border-b border-[#F4F1EA]/20"
+      <ol className="menu__list">
+        {portfolioData.chapters.map((chapter) => (
+          <li key={chapter.id} className="menu__row">
+            <button
+              type="button"
+              onClick={() => handleChapterNavigate(chapter.id)}
+              className="menu__btn"
             >
-              <button
-                type="button"
-                onClick={() => handleChapterNavigate(chapter.id)}
-                className="group flex h-full w-full flex-col justify-between gap-6 p-5 text-left transition-colors hover:bg-[#F4F1EA] hover:text-[#111111] focus-visible:bg-[#F4F1EA] focus-visible:text-[#111111] sm:p-6"
+              <span className="label text-[var(--accent-hi)]">
+                {chapter.no}
+              </span>
+              <span className="display whitespace-nowrap text-[clamp(1.42rem,4.6vh,2.75rem)] leading-none">
+                {chapter.title}
+              </span>
+              <span
+                lang="ja"
+                aria-hidden="true"
+                className="jp text-sm opacity-65"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[var(--accent-vermilion)]">
-                    CH. {chapter.no}
-                  </span>
-                  <span
-                    className="font-kanji-stamp text-sm opacity-65 transition-opacity group-hover:opacity-100"
-                    lang="ja"
-                    aria-hidden="true"
-                  >
-                    {chapter.kanji}
-                  </span>
-                </div>
+                {chapter.kanji}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
 
-                <div>
-                  <span className="font-display-manga block text-3xl leading-none tracking-tight sm:text-4xl">
-                    {chapter.title}
-                  </span>
-                  <span className="mt-2 block font-sans text-xs text-[#F4F1EA]/65 group-hover:text-[#111111]/75">
-                    {chapter.subtitle}
-                  </span>
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] opacity-70 transition-transform group-hover:translate-x-1 group-hover:opacity-100">
-                  <span>Jump to chapter</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      {/* Drawer Footer */}
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[#F4F1EA]/20 pt-4 font-mono text-xs text-[#F4F1EA]/70">
-        <span>
-          {portfolioData.hero.name} · {portfolioData.hero.location}
-        </span>
+      <div className="menu__foot">
+        <div role="group" aria-label="Color theme" className="theme-dots">
+          {THEME_OPTIONS.map((theme) => {
+            const isActive = activeTheme === theme.id;
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                onClick={() => applyTheme(theme.id, true)}
+                aria-pressed={isActive}
+                aria-label={`${theme.label} theme`}
+                style={
+                  {
+                    "--swatch": theme.swatch,
+                    color: "var(--paper)",
+                  } as React.CSSProperties
+                }
+                className="theme-dot"
+              />
+            );
+          })}
+        </div>
 
         <div className="flex items-center gap-5">
           <a
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 uppercase tracking-[0.12em] text-[#F4F1EA]/75 underline decoration-[#F4F1EA]/30 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
+            className="textlink"
           >
             <span>Resume</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span aria-hidden="true">↗</span>
           </a>
 
           <button
             type="button"
             onClick={toggleMotion}
             aria-pressed={motionEnabled}
-            className="inline-flex cursor-pointer items-center gap-2 border border-[#F4F1EA]/25 px-3 py-1.5 uppercase tracking-[0.12em] text-[#F4F1EA] transition-colors hover:border-[#F4F1EA]"
+            className="motion-toggle"
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "h-2 w-2 rounded-full",
-                motionEnabled
-                  ? "animate-pulse bg-[var(--accent-vermilion)]"
-                  : "border border-[#F4F1EA]/60 bg-transparent"
-              )}
-            />
+            <span aria-hidden="true" className="motion-toggle__dot" />
             <span>Motion {motionEnabled ? "on" : "off"}</span>
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

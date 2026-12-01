@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useMotion } from "./MotionContext";
+import { parseCssHexRgb, subscribeTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const VERTEX_SHADER = `
@@ -19,6 +20,9 @@ uniform vec2 u_res;
 uniform vec2 u_texRes;
 uniform float u_time;
 uniform float u_amp;
+uniform vec2 u_anchor;
+uniform vec2 u_parallax;
+uniform vec3 u_ink;
 
 float hash(vec2 p) {
   p = fract(p * vec2(127.1, 311.7));
@@ -43,27 +47,29 @@ void main() {
     return;
   }
 
-  // Contain texture proportionally and anchor flush to bottom-right edge
-  float scale = min(u_res.x / u_texRes.x, u_res.y / u_texRes.y);
+  // Cover fit anchored at u_anchor (e.g., 72% horizontal, bottom-aligned)
+  float scale = max(u_res.x / u_texRes.x, u_res.y / u_texRes.y);
   vec2 drawSize = u_texRes * scale;
-  vec2 origin = vec2(u_res.x - drawSize.x, 0.0);
-  vec2 uv = (gl_FragCoord.xy - origin) / drawSize;
+  vec2 extra = drawSize - u_res;
+  vec2 origin = -extra * vec2(u_anchor.x, 1.0 - u_anchor.y);
+  vec2 uv = (gl_FragCoord.xy - origin + u_parallax) / drawSize;
 
-  // Strictly quantized 12fps cadence ("animated on twos")
+  // Strictly quantized 12fps manga animation cadence ("animated on twos")
   float qTime = floor(u_time * 12.0) / 12.0;
 
-  // Keep skyline / base anchored flush at bottom (uv.y == 0) while upper cloak billows
-  float heightMask = smoothstep(0.07, 0.72, uv.y);
-  float clothEdgeMask = mix(1.0, 0.36, smoothstep(0.24, 0.88, uv.x));
-  float mask = heightMask * clothEdgeMask * u_amp;
+  // Keep rooftop/base anchored at bottom while cloak & ink wisps billow
+  float heightMask = smoothstep(0.08, 0.72, uv.y);
+  float focusMask = smoothstep(0.28, 0.96, uv.x);
+  float mask = heightMask * mix(0.45, 1.0, focusMask) * u_amp;
 
   float windWave =
-    sin(uv.y * 9.0 - qTime * 3.8 + uv.x * 2.8) * 0.62 +
-    sin(uv.y * 16.5 - qTime * 6.4 - uv.x * 1.6) * 0.38;
-  float gust = (noise(vec2(uv.y * 4.2 - qTime * 1.4, uv.x * 3.1 + qTime * 0.8)) - 0.5) * 2.0;
+    sin(uv.y * 9.5 - qTime * 4.0 + uv.x * 3.1) * 0.62 +
+    sin(uv.y * 17.0 - qTime * 6.8 - uv.x * 1.9) * 0.38;
+  float gust =
+    (noise(vec2(uv.y * 4.2 - qTime * 1.5, uv.x * 3.2 + qTime * 0.9)) - 0.5) * 2.0;
 
   vec2 disp = vec2(
-    windWave * 0.011 + gust * 0.0085,
+    windWave * 0.0115 + gust * 0.0085,
     windWave * 0.0038 - gust * 0.0028
   ) * mask;
 
@@ -74,7 +80,9 @@ void main() {
     return;
   }
 
-  gl_FragColor = texture2D(u_tex, sampleUv);
+  vec4 texel = texture2D(u_tex, sampleUv);
+  float alpha = texel.a;
+  gl_FragColor = vec4(u_ink * alpha, alpha);
 }
 `;
 
@@ -198,9 +206,13 @@ export function LivingArtCanvas({
     const uTexRes = gl.getUniformLocation(program, "u_texRes");
     const uTime = gl.getUniformLocation(program, "u_time");
     const uAmp = gl.getUniformLocation(program, "u_amp");
+    const uAnchor = gl.getUniformLocation(program, "u_anchor");
+    const uParallax = gl.getUniformLocation(program, "u_parallax");
+    const uInk = gl.getUniformLocation(program, "u_ink");
 
     gl.uniform1i(uTex, 0);
 
+    let dpr = 1;
     let texWidth = 0;
     let texHeight = 0;
     let isDisposed = false;
@@ -210,8 +222,19 @@ export function LivingArtCanvas({
     const startTime = performance.now();
     const FRAME_MS = 1000 / 12;
 
+    const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    const syncInk = () => {
+      const cssInk = getComputedStyle(document.documentElement).getPropertyValue(
+        "--ink"
+      );
+      const [r, g, b] = parseCssHexRgb(cssInk || "#0a0a0a");
+      gl.uniform3f(uInk, r, g, b);
+    };
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const narrow = window.innerWidth < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
       const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -220,13 +243,24 @@ export function LivingArtCanvas({
       }
       gl.viewport(0, 0, width, height);
       gl.uniform2f(uRes, width, height);
+      gl.uniform2f(uAnchor, narrow ? 0.64 : 0.72, narrow ? 0.85 : 1.0);
     };
 
     const drawFrame = (now: number, animated: boolean) => {
       if (texWidth <= 0 || texHeight <= 0) return;
+
+      if (animated) {
+        parallax.x += (parallax.tx - parallax.x) * 0.14;
+        parallax.y += (parallax.ty - parallax.y) * 0.14;
+      } else {
+        parallax.x = 0;
+        parallax.y = 0;
+      }
+
       gl.uniform2f(uTexRes, texWidth, texHeight);
       gl.uniform1f(uTime, animated ? (now - startTime) / 1000 : 0.0);
       gl.uniform1f(uAmp, animated ? 1.0 : 0.0);
+      gl.uniform2f(uParallax, parallax.x * dpr, parallax.y * dpr);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -273,6 +307,15 @@ export function LivingArtCanvas({
       }
     };
 
+    const onPointerMove = (e: PointerEvent) => {
+      if (window.innerWidth < 900 || !motionRef.current) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      parallax.tx = nx * 14;
+      parallax.ty = -ny * 10;
+    };
+
+    syncInk();
     resize();
 
     const image = new Image();
@@ -306,36 +349,43 @@ export function LivingArtCanvas({
     });
     resizeObserver.observe(canvas);
 
-    const intersectionObserver = new IntersectionObserver(
+    const io = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        isInView = Boolean(entry?.isIntersecting);
+        isInView = Boolean(entries[0]?.isIntersecting);
         syncPlayback();
       },
       { threshold: 0.01 }
     );
-    intersectionObserver.observe(canvas);
+    io.observe(canvas);
 
-    const motionObserver = new MutationObserver(() => {
+    const unsubTheme = subscribeTheme(() => {
+      window.requestAnimationFrame(() => {
+        syncInk();
+        drawFrame(performance.now(), motionRef.current && isInView);
+      });
+    });
+
+    const attrObserver = new MutationObserver(() => {
+      syncInk();
       syncPlayback();
     });
-    motionObserver.observe(document.documentElement, {
+    attrObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-motion"],
+      attributeFilter: ["data-theme", "data-motion"],
     });
 
-    const handleVisibility = () => {
-      syncPlayback();
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("visibilitychange", syncPlayback);
 
     return () => {
       isDisposed = true;
       stopLoop();
       resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      motionObserver.disconnect();
-      document.removeEventListener("visibilitychange", handleVisibility);
+      io.disconnect();
+      unsubTheme();
+      attrObserver.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("visibilitychange", syncPlayback);
       gl.deleteTexture(texture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
@@ -350,7 +400,10 @@ export function LivingArtCanvas({
         src={src}
         alt=""
         aria-hidden="true"
-        className={cn("object-contain object-right-bottom", className)}
+        className={cn(
+          "block h-full w-full object-cover object-[72%_100%]",
+          className
+        )}
       />
     );
   }

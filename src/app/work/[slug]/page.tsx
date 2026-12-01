@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { ScrollChoreographer } from "@/components/core/ScrollChoreographer";
 import { FooterColophon } from "@/components/layout/FooterColophon";
 
 export function generateStaticParams() {
@@ -59,303 +59,284 @@ export default async function WorkCaseStudyPage({
   }
 
   const project = flagshipProjects[currentIdx];
-  const prevProject =
-    flagshipProjects[
-      (currentIdx - 1 + flagshipProjects.length) % flagshipProjects.length
-    ];
   const nextProject =
     flagshipProjects[(currentIdx + 1) % flagshipProjects.length];
 
-  return (
-    <main
-      id="main"
-      className="relative min-h-screen overflow-x-clip text-[var(--ink-primary)]"
-    >
-      <article className="mx-auto max-w-6xl px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-24 lg:px-12">
-        {/* Top Breadcrumb Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--ink-primary)] pb-4">
-          <Link
-            href="/#work"
-            className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] underline decoration-[var(--border-ink)] underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Volume 01</span>
-          </Link>
+  const myCutItems = [
+    ...project.caseStudy.architecture,
+    ...project.caseStudy.highlights,
+  ];
 
-          <div className="flex items-center gap-3">
-            <span
-              lang="ja"
-              aria-hidden="true"
-              className="font-kanji-stamp text-base text-[var(--accent-vermilion)]"
-            >
-              第二章
-            </span>
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-              Chapter 02.{project.number} · {project.role}
-            </span>
-          </div>
+  return (
+    <main id="main" className="focus:outline-none">
+      <ScrollChoreographer />
+
+      {/* Band 1: Full-Bleed on-paper Hero, 3px 4-Col Meta & 3D Tilt-Flat Cover */}
+      <section className="chapter work-hero on-paper">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <Link href="/#work" className="textlink">
+            <span aria-hidden="true">←</span>
+            <span>All work</span>
+          </Link>
         </div>
 
-        {/* Hero Title & Action Bar */}
-        <header className="mt-10 border-b border-[var(--border-ink)] pb-10">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="border border-[var(--ink-primary)] bg-[var(--bg-panel)] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
-              Project {project.number}
-            </span>
-            <span className="bg-[var(--accent-vermilion)] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-on-accent)]">
-              {project.awardBadge}
-            </span>
+        <header className="chead mb-0">
+          <span
+            aria-hidden="true"
+            data-parallax="-12"
+            className="chead__ghost outline-text"
+          >
+            {project.number}
+          </span>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="label flex items-center gap-2 text-[var(--mute)]">
+              <span lang="ja" aria-hidden="true" className="jp text-base accent">
+                第二章
+              </span>
+              <span aria-hidden="true">//</span>
+              <span>Chapter 02.{project.number}</span>
+            </p>
+            <span className="tag tag--accent">{project.awardBadge}</span>
           </div>
 
-          <h1 className="font-display-manga mt-4 text-5xl leading-[0.9] break-words sm:text-7xl lg:text-8xl">
+          <h1 data-reveal="lines" className="chead__title work-hero__title display">
             {project.title}
           </h1>
 
-          <p className="font-serif-quote mt-4 max-w-3xl text-2xl leading-snug text-[var(--ink-primary)] sm:text-3xl">
+          <p className="serif mt-4 max-w-3xl text-[clamp(1.5rem,2.8vw,2.6rem)] leading-[1.1] text-[var(--ink)]">
             {project.hook}
           </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  clipPath:
-                    "polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
-                }}
-                className="inline-flex items-center gap-2 bg-[var(--ink-primary)] px-6 py-3 pr-8 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)] transition-colors hover:bg-[var(--accent-vermilion)] hover:text-[var(--ink-on-accent)]"
-              >
-                <span>Live Demo</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            )}
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-[var(--ink-primary)] bg-[var(--bg-panel)] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)]"
-            >
-              <span>GitHub Source</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
         </header>
 
-        {/* Full-Width Visual Plate */}
-        <figure className="relative mt-10 aspect-[16/9] w-full overflow-hidden border border-[var(--ink-primary)] bg-[var(--ink-primary)]">
-          <img
-            src={project.coverImage}
-            alt={`${project.title} architecture and UI preview`}
-            className="h-full w-full object-cover"
-          />
-          <figcaption className="absolute bottom-0 left-0 max-w-full truncate bg-[var(--ink-primary)] px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)]">
-            Plate 02.{project.number} · {project.title}
-          </figcaption>
-        </figure>
+        {/* 3px-Ruled 4-Column Meta Strip */}
+        <dl className="work-meta">
+          <div className="work-meta__cell">
+            <dt className="label text-[var(--mute)]">Role</dt>
+            <dd className="mt-1.5 font-sans text-sm font-semibold text-[var(--ink)]">
+              {project.role}
+            </dd>
+          </div>
+          <div className="work-meta__cell">
+            <dt className="label text-[var(--mute)]">Status</dt>
+            <dd className="mt-1.5 font-sans text-sm font-semibold text-[var(--ink)]">
+              {project.awardBadge}
+            </dd>
+          </div>
+          <div className="work-meta__cell">
+            <dt className="label text-[var(--mute)]">Stack</dt>
+            <dd className="mt-1.5 font-mono text-xs text-[var(--ink)]">
+              {project.stack.slice(0, 4).join(" · ")}
+            </dd>
+          </div>
+          <div className="work-meta__cell">
+            <dt className="label text-[var(--mute)]">Chapter</dt>
+            <dd className="mt-1.5 font-mono text-xs font-bold uppercase text-[var(--accent)]">
+              Vol. 01 · #{project.number}
+            </dd>
+          </div>
+        </dl>
 
-        {/* 01 Problem / 02 Answer Manga Panels */}
-        <section
-          aria-label="Problem and architecture answer"
-          className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2"
-        >
-          <div className="border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-6 sm:p-8">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-vermilion)]">
-              01 // The Problem
-            </p>
-            <p className="mt-3 font-sans text-base leading-relaxed text-[var(--ink-primary)]">
+        {/* Notched Cover Plate with 3D Tilt-Flat Scroll Reveal */}
+        <div className="work-cover-stage">
+          <figure className="work-cover m-0" data-screen="true">
+            <img
+              src={project.coverImage}
+              alt={`${project.title} visual showcase`}
+              width={1376}
+              height={768}
+              className="h-full w-full object-cover"
+            />
+          </figure>
+        </div>
+      </section>
+
+      {/* Band 2: 7:5 Brief (on-paper) */}
+      <section className="chapter on-paper border-t-2 border-[var(--ink)]">
+        <div className="work-brief">
+          <div>
+            <p className="label text-[var(--accent)]">01 // The problem</p>
+            <h2 className="display mt-3 text-[clamp(2.5rem,5.5vw,5rem)] leading-[0.92]">
+              Why it needed building
+            </h2>
+            <p className="mt-5 max-w-2xl text-[var(--ink)]">
               {project.caseStudy.problem}
             </p>
           </div>
 
-          <div className="border border-[var(--ink-primary)] bg-[var(--ink-primary)] p-6 text-[var(--bg-paper)] sm:p-8">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-vermilion)]">
-              02 // The Architecture Answer
-            </p>
-            <p className="mt-3 font-sans text-base leading-relaxed text-[var(--bg-paper)]/90">
+          <div className="border-2 border-[var(--ink)] bg-[var(--paper-2)] p-6 sm:p-8">
+            <p className="label text-[var(--mute)]">02 // The answer</p>
+            <p className="serif mt-4 text-[clamp(1.45rem,2.3vw,2.15rem)] leading-[1.15] text-[var(--ink)]">
               {project.caseStudy.answer}
             </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* 03 System Architecture Flow Diagram */}
-        <section className="mt-14">
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
-            03 // System Architecture Flow
+      {/* Band 3: Numbered "My Cut" (on-ink) */}
+      <section className="chapter on-ink">
+        <header className="chead">
+          <p className="chead__eyebrow label">
+            <span>03 // My cut — architecture &amp; shipped proof</span>
+          </p>
+          <h2 data-reveal="lines" className="chead__title display">
+            How it <span className="accent">works</span>
           </h2>
-          <ol className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {project.caseStudy.flowSteps.map((step, idx) => (
-              <li
-                key={step.step}
-                className="relative flex flex-col justify-between border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-5"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="bg-[var(--ink-primary)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--bg-paper)]">
-                      {step.step}
-                    </span>
-                    {idx < project.caseStudy.flowSteps.length - 1 && (
-                      <ArrowRight
-                        className="hidden h-4 w-4 text-[var(--accent-vermilion)] lg:block"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <h3 className="font-display-manga mt-4 text-3xl leading-none">
-                    {step.label}
-                  </h3>
-                </div>
-                <p className="mt-2.5 font-sans text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
-                  {step.detail}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        </header>
 
-        {/* 04 Full Tech Breakdown & Shipped Highlights */}
-        <section className="mt-14 grid grid-cols-1 gap-8 border-t border-[var(--border-ink)] pt-10 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-8">
-            <div>
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
-                04 // Implementation &amp; Key Highlights
-              </h2>
-              <ul className="mt-4 space-y-3">
-                {[
-                  ...project.caseStudy.architecture,
-                  ...project.caseStudy.highlights,
-                ].map((point, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 font-sans text-sm leading-relaxed text-[var(--ink-primary)] sm:text-base"
-                  >
-                    <span className="mt-2.5 h-[2px] w-3.5 shrink-0 bg-[var(--accent-vermilion)]" />
-                    <span className="min-w-0 break-words">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <ol className="work-cut__list">
+          {myCutItems.map((item, idx) => (
+            <li key={idx} className="work-cut__item">
+              <span className="label accent">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <p className="m-0 text-[var(--paper)]/90">{item}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-            <div className="border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-5 sm:p-6">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-vermilion)]">
-                Shipped Outcome
-              </p>
-              <p className="font-serif-quote mt-1.5 text-2xl text-[var(--ink-primary)]">
-                {project.caseStudy.outcome}
-              </p>
-            </div>
+      {/* Band 4: System Flow Cards with Directional Arrows (on-paper-2) */}
+      <section className="chapter on-paper-2">
+        <header className="chead">
+          <p className="chead__eyebrow label">
+            <span>04 // System flow</span>
+          </p>
+          <h2 data-reveal="lines" className="chead__title display">
+            Under the <span className="accent">hood</span>
+          </h2>
+        </header>
+
+        <ol className="work-flow">
+          {project.caseStudy.flowSteps.map((step) => (
+            <li key={step.step} className="work-flow__card">
+              <div>
+                <span className="tag">{step.step}</span>
+                <h3 className="display mt-4 text-3xl leading-none">
+                  {step.label}
+                </h3>
+              </div>
+              <p className="m-0 text-sm text-[var(--mute)]">{step.detail}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 flex flex-wrap items-center gap-2.5">
+          <span className="tag tag--line mr-2">Full stack</span>
+          {project.stack.map((tech) => (
+            <span key={tech} className="tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* Band 5: Shipped Result Banner (on-accent) */}
+      <section className="chapter on-accent">
+        <p className="label">05 // Shipped outcome</p>
+        <p className="serif mt-4 max-w-4xl text-[clamp(2rem,4.6vw,4.5rem)] leading-[1.06]">
+          {project.caseStudy.outcome}
+        </p>
+
+        <div className="mt-10 flex flex-wrap items-center gap-2">
+          <span className="label mr-2 opacity-85">Built with</span>
+          {project.stack.map((tech) => (
+            <span key={tech} className="tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-magnetic="true"
+              className="btn"
+            >
+              <span>Visit live site</span>
+              <span aria-hidden="true" className="btn__arrow">
+                ↗
+              </span>
+            </a>
+          )}
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic="true"
+            className="btn--ghost"
+          >
+            <span>GitHub source</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      {/* Band 6: Next Chapter Giant Outline-to-Solid Hover + 3D Volume Book (on-ink) */}
+      <section className="chapter on-ink">
+        <Link
+          href={`/work/${nextProject.slug}`}
+          data-cursor="Open"
+          className="nextvol"
+        >
+          <div>
+            <p className="label text-[var(--mute)]">
+              Next chapter · Volume {nextProject.number}
+            </p>
+            <h2 className="nextvol__title display outline-text mt-3">
+              {nextProject.title}
+            </h2>
+            <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-hi)]">
+              Read chapter {nextProject.number} →
+            </p>
           </div>
 
-          <aside className="lg:col-span-4">
-            <div className="border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-5 sm:p-6">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                Tech Stack
-              </h2>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {project.stack.map((tech) => (
-                  <li
-                    key={tech}
-                    className="border border-[var(--ink-primary)] bg-[var(--bg-paper)] px-3 py-1 font-mono text-xs font-semibold text-[var(--ink-primary)]"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-        </section>
-
-        {/* Bottom Volume Switcher with 3D "Next Volume" Preview */}
-        <nav
-          aria-label="Adjacent project chapters"
-          className="mt-16 flex flex-col justify-between gap-8 border-t border-[var(--ink-primary)] pt-10 sm:flex-row sm:items-center"
-        >
-          <Link
-            href={`/work/${prevProject.slug}`}
-            className="group inline-flex items-center gap-3 self-start font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
-          >
-            <ArrowLeft
-              className="h-4 w-4 transition-transform group-hover:-translate-x-1"
-              aria-hidden="true"
-            />
-            <span>
-              Prev · {prevProject.number} {prevProject.title}
-            </span>
-          </Link>
-
-          <Link
-            href={`/work/${nextProject.slug}`}
-            className="group/next flex w-full max-w-full items-center justify-between gap-4 self-end border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-4 transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] sm:w-auto sm:justify-start sm:gap-5"
-          >
-            {/* Mini 3D Next Volume Book Preview */}
-            <span
-              aria-hidden="true"
-              style={{ perspective: "700px" }}
-              className="relative grid h-20 w-16 shrink-0 place-items-center"
-            >
-              <span
-                style={{
-                  width: "48px",
-                  height: "68px",
-                  transformStyle: "preserve-3d",
-                  transform: "rotateX(-8deg) rotateY(22deg)",
-                  transition: "transform 280ms var(--ease-slam)",
-                }}
-                className="relative block group-hover/next:[transform:translateZ(8px)_rotateX(-10deg)_rotateY(30deg)]"
+          <div className="nextvol__book-stage" aria-hidden="true">
+            <div className="nextvol__book">
+              <div
+                style={{ transform: "translateZ(12px)" }}
+                className="absolute inset-0 flex flex-col justify-between border-2 border-[var(--ink)] bg-[var(--paper)] p-3 text-[var(--ink)]"
               >
-                <span
-                  style={{ transform: "translateZ(6px)" }}
-                  className="absolute inset-0 flex flex-col justify-between border border-[#111111] bg-[var(--bg-paper)] p-1.5 text-[var(--ink-primary)]"
-                >
-                  <span className="font-mono text-[7px] font-bold">
-                    {nextProject.number}
-                  </span>
-                  <span className="font-display-manga truncate text-[10px] leading-none">
-                    {nextProject.title}
-                  </span>
+                <span className="label text-[10px] text-[var(--accent)]">
+                  #{nextProject.number}
                 </span>
-                <span
-                  style={{
-                    width: "12px",
-                    height: "68px",
-                    left: "50%",
-                    marginLeft: "-6px",
-                    transform: "rotateY(-90deg) translateZ(24px)",
-                  }}
-                  className="absolute top-0 border border-[#111111] bg-[var(--accent-vermilion)]"
-                />
-                <span
-                  style={{
-                    width: "46px",
-                    height: "12px",
-                    left: "1px",
-                    top: "50%",
-                    marginTop: "-6px",
-                    transform: "rotateX(90deg) translateZ(33px)",
-                    backgroundImage:
-                      "repeating-linear-gradient(to bottom, #FAF5E8 0px, #FAF5E8 2px, #D7CEB8 2px, #D7CEB8 3px)",
-                  }}
-                  className="absolute"
-                />
-              </span>
-            </span>
-
-            <span className="min-w-0 flex-1 text-right sm:flex-initial">
-              <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-vermilion)]">
-                Next Volume
-              </span>
-              <span className="font-display-manga mt-1 block text-2xl leading-[0.95] break-words sm:text-3xl">
-                {nextProject.number} · {nextProject.title}
-              </span>
-            </span>
-            <ArrowRight
-              className="h-4 w-4 shrink-0 transition-transform group-hover/next:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
-        </nav>
-      </article>
+                <span className="display text-2xl leading-[0.94]">
+                  {nextProject.title}
+                </span>
+                <span className="label text-[9px] text-[var(--mute)]">
+                  {nextProject.awardBadge}
+                </span>
+              </div>
+              <div
+                style={{
+                  width: "24px",
+                  height: "100%",
+                  left: "50%",
+                  marginLeft: "-12px",
+                  transform: "rotateY(-90deg) translateZ(72px)",
+                }}
+                className="absolute top-0 border border-[var(--ink)] bg-[var(--accent)]"
+              />
+              <div
+                style={{
+                  width: "24px",
+                  height: "calc(100% - 4px)",
+                  top: "2px",
+                  left: "50%",
+                  marginLeft: "-12px",
+                  transform: "rotateY(90deg) translateZ(71px)",
+                  background:
+                    "repeating-linear-gradient(to right, #faf5e8 0 2px, #cfc5ae 2px 3px)",
+                }}
+                className="absolute"
+              />
+            </div>
+          </div>
+        </Link>
+      </section>
 
       <FooterColophon />
     </main>

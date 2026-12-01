@@ -49,7 +49,11 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    if (!motionEnabled) {
+    const fineDesktop = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+
+    if (!motionEnabled || !fineDesktop) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
@@ -60,12 +64,17 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
     const lenis = new Lenis({
       autoRaf: false,
-      lerp: 0.09,
+      lerp: 0.12,
+      wheelMultiplier: 1,
       smoothWheel: true,
     });
 
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
+
+    if (document.documentElement.hasAttribute("data-loading")) {
+      lenis.stop();
+    }
 
     const onTick = (time: number) => {
       lenis.raf(time * 1000);
@@ -128,7 +137,6 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Native instant scroll fallback when motionEnabled is false
       if (typeof target === "number") {
         window.scrollTo({
           top: target + (options?.offset ?? 0),

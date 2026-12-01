@@ -1,171 +1,208 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotion } from "./MotionContext";
 import { useLenis } from "./LenisProvider";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(CustomEase, ScrollTrigger);
+  CustomEase.create("cut", ".76,0,.24,1");
 }
 
 const SESSION_KEY = "dg-seen";
-const JAGGED_OPEN =
-  "polygon(0% 0%, 100% 0%, 100% 100%, 88% 97%, 75% 100%, 62% 96%, 50% 100%, 38% 97%, 25% 100%, 12% 96%, 0% 100%)";
-const JAGGED_WIPED =
-  "polygon(0% 0%, 100% 0%, 100% 0%, 88% 0%, 75% 0%, 62% 0%, 50% 0%, 38% 0%, 25% 0%, 12% 0%, 0% 0%)";
+const F = (n: number) => n / 24;
+
+function buildWaveClip(progress: number, timeMs: number): string {
+  const pts: string[] = ["0% 0%", "100% 0%"];
+  const steps = 12;
+  const amp = progress > 96 || progress < 2 ? 0 : 4.5;
+  for (let i = steps; i >= 0; i--) {
+    const xPct = (i / steps) * 100;
+    const wave = Math.sin(0.9 * i + timeMs / 220) * amp;
+    const yPct = Math.max(0, Math.min(100, 100 - progress + wave));
+    pts.push(`${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`);
+  }
+  return `polygon(${pts.join(", ")})`;
+}
 
 export function Preloader() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const countRef = useRef<HTMLSpanElement | null>(null);
-  const hasAttemptedRef = useRef<boolean>(false);
-  const [dismissed, setDismissed] = useState<boolean>(false);
+  const pathname = usePathname();
+  const loaderRef = useRef<HTMLDivElement | null>(null);
+  const pctRef = useRef<HTMLSpanElement | null>(null);
+  const completedRef = useRef(false);
+  const [visible, setVisible] = useState(true);
 
   const { motionEnabled } = useMotion();
   const { stop, start } = useLenis();
 
   useEffect(() => {
-    if (dismissed || hasAttemptedRef.current) return;
+    const root = document.documentElement;
+    const isHome = pathname === "/";
 
-    let alreadySeen =
-      document.documentElement.getAttribute("data-preloader-seen") === "1";
+    let alreadySeen = false;
     try {
-      if (sessionStorage.getItem(SESSION_KEY) === "1") {
-        alreadySeen = true;
-      }
+      alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
     } catch {
       // Ignore storage access errors
     }
 
-    const rootMotionOff =
-      document.documentElement.getAttribute("data-motion") === "off";
-    const osReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    let savedMotion: string | null = null;
+    try {
+      savedMotion = localStorage.getItem("dg-motion");
+    } catch {
+      // Ignore storage access errors
+    }
 
-    if (alreadySeen || !motionEnabled || rootMotionOff || osReduced) {
-      hasAttemptedRef.current = true;
-      document.documentElement.setAttribute("data-preloader-seen", "1");
+    const osReduced =
+      savedMotion !== "on" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (completedRef.current || !isHome || alreadySeen || !motionEnabled || osReduced) {
+      completedRef.current = true;
+      root.removeAttribute("data-loading");
+      root.setAttribute("data-preloader-seen", "1");
       try {
         sessionStorage.setItem(SESSION_KEY, "1");
       } catch {
-        // Ignore storage access errors
+        // Ignore storage errors
       }
-      setDismissed(true);
+      setVisible(false);
       start();
       ScrollTrigger.refresh();
       window.dispatchEvent(new Event("dg:intro"));
       return;
     }
 
-    const curtain = containerRef.current;
-    const counterEl = countRef.current;
-    if (!curtain || !counterEl) return;
-
-    hasAttemptedRef.current = true;
+    root.setAttribute("data-loading", "1");
     stop();
 
-    const finishDismiss = () => {
-      document.documentElement.setAttribute("data-preloader-seen", "1");
+    const loaderEl = loaderRef.current;
+    const pctEl = pctRef.current;
+    const inkMask = document.querySelector<HTMLElement>(".hero__inkmask");
+
+    if (!loaderEl || !pctEl) {
+      completedRef.current = true;
+      root.removeAttribute("data-loading");
+      setVisible(false);
+      start();
+      window.dispatchEvent(new Event("dg:intro"));
+      return;
+    }
+
+    // Set initial frame immediately so hero name starts outlined before ink rises
+    pctEl.textContent = "000";
+    if (inkMask) {
+      inkMask.style.clipPath = buildWaveClip(0, performance.now());
+    }
+
+    const state = { p: 0 };
+    let lastShown = 0;
+    let disposed = false;
+    let delayCall: gsap.core.Tween | null = null;
+    let exitTween: gsap.core.Tween | null = null;
+
+    const finish = () => {
+      if (disposed) return;
+      completedRef.current = true;
+      root.removeAttribute("data-loading");
+      root.setAttribute("data-preloader-seen", "1");
+      if (inkMask) {
+        inkMask.style.clipPath = "";
+      }
       try {
         sessionStorage.setItem(SESSION_KEY, "1");
       } catch {
-        // Ignore storage access errors
+        // Ignore storage errors
       }
-      setDismissed(true);
+      setVisible(false);
       start();
-      ScrollTrigger.refresh();
-      window.dispatchEvent(new Event("dg:intro"));
+      window.requestAnimationFrame(() => ScrollTrigger.refresh());
     };
 
-    const failsafeTimer = window.setTimeout(() => {
-      finishDismiss();
-    }, 7000);
+    const failsafe = window.setTimeout(() => {
+      window.dispatchEvent(new Event("dg:intro"));
+      finish();
+    }, 6500);
 
-    const counter = { value: 0 };
-    let lastRendered = -1;
-
-    const tl = gsap.timeline({
+    const tween = gsap.to(state, {
+      p: 100,
+      duration: 1.55,
+      ease: "power2.inOut",
+      onUpdate: () => {
+        if (disposed) return;
+        const rounded = Math.round(state.p);
+        if (rounded !== lastShown) {
+          lastShown = rounded;
+          pctEl.textContent = String(rounded).padStart(3, "0");
+        }
+        if (inkMask) {
+          inkMask.style.clipPath = buildWaveClip(state.p, performance.now());
+        }
+      },
       onComplete: () => {
-        window.clearTimeout(failsafeTimer);
-        finishDismiss();
+        if (disposed) return;
+        pctEl.textContent = "100";
+        if (inkMask) {
+          inkMask.style.clipPath = buildWaveClip(100, performance.now());
+        }
+
+        const readyPromise =
+          document.fonts && document.fonts.ready
+            ? document.fonts.ready
+            : Promise.resolve();
+
+        Promise.race([
+          readyPromise,
+          new Promise((resolve) => window.setTimeout(resolve, 450)),
+        ]).then(() => {
+          if (disposed) return;
+          delayCall = gsap.delayedCall(F(3), () => {
+            if (disposed) return;
+            window.clearTimeout(failsafe);
+            completedRef.current = true;
+            root.removeAttribute("data-loading");
+            root.setAttribute("data-preloader-seen", "1");
+            try {
+              sessionStorage.setItem(SESSION_KEY, "1");
+            } catch {
+              // Ignore storage errors
+            }
+            window.dispatchEvent(new Event("dg:intro"));
+
+            exitTween = gsap.to(loaderEl, {
+              yPercent: 100,
+              duration: F(8),
+              ease: "cut",
+              onComplete: finish,
+            });
+          });
+        });
       },
     });
 
-    tl.to(counter, {
-      value: 100,
-      duration: 1.0,
-      ease: "power2.inOut",
-      onUpdate: () => {
-        const rounded = Math.round(counter.value);
-        if (rounded !== lastRendered) {
-          lastRendered = rounded;
-          counterEl.textContent = String(rounded).padStart(3, "0");
-        }
-      },
-    }).fromTo(
-      curtain,
-      { clipPath: JAGGED_OPEN },
-      {
-        clipPath: JAGGED_WIPED,
-        duration: 0.72,
-        ease: "power4.inOut",
-        onStart: () => {
-          document.documentElement.setAttribute("data-preloader-seen", "1");
-          try {
-            sessionStorage.setItem(SESSION_KEY, "1");
-          } catch {
-            // Ignore storage access errors
-          }
-          window.dispatchEvent(new Event("dg:intro"));
-        },
-      },
-      "+=0.06"
-    );
-
     return () => {
-      window.clearTimeout(failsafeTimer);
-      tl.kill();
-      start();
+      disposed = true;
+      window.clearTimeout(failsafe);
+      tween.kill();
+      delayCall?.kill();
+      exitTween?.kill();
     };
-  }, [motionEnabled, dismissed, stop, start]);
+  }, [pathname, motionEnabled, stop, start]);
 
-  // Immediately bail out if motion is disabled before or during entrance
-  useEffect(() => {
-    if (!motionEnabled && !dismissed) {
-      document.documentElement.setAttribute("data-preloader-seen", "1");
-      setDismissed(true);
-      start();
-      ScrollTrigger.refresh();
-    }
-  }, [motionEnabled, dismissed, start]);
-
-  if (dismissed) return null;
+  if (!visible || pathname !== "/") return null;
 
   return (
-    <div
-      ref={containerRef}
-      data-preloader="true"
-      aria-hidden="true"
-      style={{ clipPath: JAGGED_OPEN }}
-      className="fixed inset-0 z-[80] flex flex-col justify-between bg-[#111111] px-6 py-8 text-[#F4F1EA] sm:px-12 sm:py-10"
-    >
-      <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-[#F4F1EA]/70">
-        <span>Vol. 01 · Devansh Gupta</span>
-        <span className="font-kanji-stamp text-base text-[var(--accent-vermilion)]">
-          第一章
-        </span>
-      </div>
-
-      <div className="flex items-end justify-between gap-4 border-t border-[#F4F1EA]/20 pt-6">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] sm:text-sm">
-          Inking page 01
-        </p>
-        <p className="font-display-manga text-6xl tabular-nums leading-none sm:text-8xl md:text-9xl">
-          <span ref={countRef}>000</span>
-        </p>
-      </div>
+    <div ref={loaderRef} className="loader" data-preloader="true" aria-hidden="true">
+      <span className="label">
+        Inking page 01<span className="loader__dots" />
+      </span>
+      <span ref={pctRef} className="loader__pct">
+        000
+      </span>
     </div>
   );
 }

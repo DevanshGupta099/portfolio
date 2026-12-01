@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { useMotion } from "./MotionContext";
+import { parseCssHexRgb, subscribeTheme } from "@/lib/theme";
 
 const VERTEX_SHADER = `
 attribute vec2 a_pos;
@@ -17,7 +18,6 @@ uniform vec2 u_res;
 uniform float u_time;
 uniform vec2 u_mouse;
 uniform float u_mouseStr;
-uniform float u_scrollVelocity;
 uniform vec3 u_ink;
 uniform float u_cell;
 
@@ -51,53 +51,74 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
+  vec2 uv = frag / max(u_res, vec2(1.0));
   float asp = u_res.x / max(u_res.y, 1.0);
 
-  // 1. Subtle archival paper tooth & grain
-  float grain = hash(frag * 0.72 + fract(u_time * 0.04)) * 0.045;
-  float fiber = max(0.0, (noise(frag * vec2(0.035, 0.14)) - 0.5) * 0.032);
-
-  // 2. Rotated manga halftone screen-tone lattice (~30 deg print angle)
-  float ang = 0.5236;
+  // 1. Rotated 0.44 rad manga halftone screen lattice
+  float ang = 0.44;
   float cs = cos(ang);
   float sn = sin(ang);
   vec2 grid = vec2(cs * frag.x - sn * frag.y, sn * frag.x + cs * frag.y) / max(u_cell, 2.0);
   vec2 cell = floor(grid) + 0.5;
   vec2 cellPx = vec2(cs * cell.x + sn * cell.y, -sn * cell.x + cs * cell.y) * u_cell;
-  vec2 cellUv = cellPx / u_res;
+  vec2 cellUv = cellPx / max(u_res, vec2(1.0));
 
-  // 3. Subtle cursor ink-bloom UV warp & radial density bloom
+  // 2. Pointer ink-bloom falloff exp(-md*md*46)
   vec2 mouseDelta = (cellPx - u_mouse) / max(u_res.y, 1.0);
-  float mouseDist = length(mouseDelta);
-  float scrollBoost = clamp(abs(u_scrollVelocity) * 0.02, 0.0, 0.35);
-  float bloomFalloff = exp(-mouseDist * mouseDist * 26.0);
-  float bloomNoise = noise(cellUv * 9.0 - vec2(u_time * 0.28, -u_time * 0.18));
-  float inkBloom = bloomFalloff * (0.65 + 0.55 * bloomNoise) * (u_mouseStr * 0.92 + scrollBoost * 0.4);
-  float inkRipple = exp(-pow(mouseDist - (0.09 + scrollBoost * 0.12), 2.0) * 130.0) * (sin(mouseDist * 24.0 - u_time * 3.2) * 0.5 + 0.5) * (u_mouseStr * 0.32 + scrollBoost);
-  vec2 bloomWarp = normalize(mouseDelta + vec2(0.0001)) * bloomFalloff * u_mouseStr * 0.035;
+  float md = length(mouseDelta);
+  float bloom = exp(-md * md * 46.0) * u_mouseStr * 0.85;
 
-  // 4. 5-octave FBM cloud masked to top-right quadrant & behind right-side hero character
-  vec2 drift = vec2(u_time * 0.016, u_time * 0.007 + u_scrollVelocity * 0.0016);
-  vec2 p = vec2(cellUv.x * asp, cellUv.y) * 1.45 + drift + bloomWarp;
+  // 3. Tight upper-right 5-octave FBM comic halftone cluster
+  // Desktop: tucked crisply in upper-right corner (never clouding topbar nav links)
+  // Portrait mobile: clearly anchored behind the upper-right hero character
+  vec2 drift = vec2(u_time * 0.014, u_time * 0.007);
+  vec2 p = vec2(cellUv.x * max(asp, 0.85), cellUv.y) * 1.85 + drift;
   float warp = fbm(p * 1.35 - vec2(u_time * 0.012, 0.0));
-  float inkCloud = fbm(p + warp * 1.15);
+  float cloud = fbm(p + warp * 1.05);
 
-  float leftSafeMask = smoothstep(0.18, 0.58, cellUv.x);
-  float topSafeFade = 1.0 - smoothstep(0.76, 0.96, cellUv.y) * 0.65;
-  float topRightQuadrant = smoothstep(0.28, 0.92, cellUv.x * 0.72 + cellUv.y * 0.48);
-  vec2 charDist = (cellUv - vec2(0.76, 0.34)) * vec2(1.45, 1.18);
-  float charPocket = exp(-dot(charDist, charDist) * 2.5);
-  float regionMask = clamp(max(topRightQuadrant * 0.95, charPocket * 1.08) * leftSafeMask * topSafeFade, 0.0, 1.0);
+  float isNarrow = 1.0 - smoothstep(0.75, 1.05, asp);
+  float mDesktop =
+    smoothstep(0.66, 0.96, cellUv.x) *
+    smoothstep(0.58, 0.94, cellUv.y) *
+    (1.0 - smoothstep(0.93, 1.0, cellUv.y) * 0.2);
+  float mMobile =
+    smoothstep(0.28, 0.92, cellUv.x) *
+    smoothstep(0.62, 0.94, cellUv.y);
+  float mCorner = mix(mDesktop, mMobile, isNarrow);
 
-  float cloudDensity = smoothstep(0.33, 0.77, inkCloud) * regionMask;
-  float density = clamp(cloudDensity + inkBloom + inkRipple, 0.0, 1.0);
+  float cornerBoost = mix(
+    smoothstep(0.76, 0.98, cellUv.x) * smoothstep(0.72, 0.96, cellUv.y) * 0.52,
+    smoothstep(0.45, 0.95, cellUv.x) * smoothstep(0.70, 0.95, cellUv.y) * 0.58,
+    isNarrow
+  );
 
-  float dotRadius = sqrt(density) * 0.62;
+  float density = clamp(
+    smoothstep(0.32, 0.72, cloud) * mCorner + cornerBoost + bloom,
+    0.0,
+    1.0
+  );
+
+  float dotR = sqrt(density) * 0.56;
   float distToCenter = length(grid - cell);
-  float aa = 1.25 / max(u_cell, 2.0);
-  float halftone = (1.0 - smoothstep(dotRadius - aa, dotRadius + aa, distToCenter)) * step(0.018, density);
+  float aa = 1.15 / max(u_cell, 2.0);
+  float halftone =
+    (1.0 - smoothstep(dotR - aa, dotR + aa, distToCenter)) *
+    step(0.035, density);
 
-  float alpha = clamp(halftone * 0.56 + grain + fiber, 0.0, 0.62);
+  // 4. Crisp horizontal manga wind streaks drifting across upper-right sky
+  float bandY = uv.y * 44.0;
+  float rowId = floor(bandY);
+  float rowFrac = fract(bandY);
+  float streakSeed = hash(vec2(rowId, 7.13));
+  float speed = 0.25 + streakSeed * 0.42;
+  float seg = fract(uv.x * (0.45 + streakSeed * 0.9) - u_time * speed + streakSeed * 11.0);
+  float streakLen = smoothstep(0.0, 0.08, seg) * (1.0 - smoothstep(0.16, 0.38, seg));
+  float streakThin = smoothstep(0.42, 0.5, rowFrac) * (1.0 - smoothstep(0.5, 0.58, rowFrac));
+  float streakEnable = step(0.72, streakSeed);
+  float windMask = smoothstep(0.58, 0.95, uv.x) * smoothstep(0.50, 0.88, uv.y);
+  float windLine = streakLen * streakThin * streakEnable * windMask * 0.45;
+
+  float alpha = clamp(halftone * 0.8 + windLine * 0.22, 0.0, 0.84);
   gl_FragColor = vec4(u_ink * alpha, alpha);
 }
 `;
@@ -116,16 +137,6 @@ function compileShader(
     return null;
   }
   return shader;
-}
-
-function parseHexInk(rawValue: string): [number, number, number] {
-  const cleaned = rawValue.trim();
-  const hex = cleaned.startsWith("#") ? cleaned.slice(1) : "111111";
-  const normalized =
-    hex.length === 3 ? hex.replace(/(.)/g, "$1$1") : hex.padEnd(6, "1");
-  const num = Number.parseInt(normalized.slice(0, 6), 16);
-  if (Number.isNaN(num)) return [0.067, 0.067, 0.067];
-  return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
 }
 
 export function WebGLCanvas() {
@@ -180,7 +191,6 @@ export function WebGLCanvas() {
 
     gl.useProgram(program);
 
-    // Full-screen triangle covering clip space
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(
@@ -200,23 +210,23 @@ export function WebGLCanvas() {
     const uTime = gl.getUniformLocation(program, "u_time");
     const uMouse = gl.getUniformLocation(program, "u_mouse");
     const uMouseStr = gl.getUniformLocation(program, "u_mouseStr");
-    const uScrollVelocity = gl.getUniformLocation(program, "u_scrollVelocity");
     const uInk = gl.getUniformLocation(program, "u_ink");
     const uCell = gl.getUniformLocation(program, "u_cell");
 
     let dpr = 1;
+    let isInView = true;
 
     const syncInkColor = () => {
       const cssInk = getComputedStyle(document.documentElement).getPropertyValue(
-        "--ink-primary"
+        "--ink"
       );
-      const [r, g, b] = parseHexInk(cssInk || "#111111");
+      const [r, g, b] = parseCssHexRgb(cssInk || "#0a0a0a");
       gl.uniform3f(uInk, r, g, b);
     };
 
     const resize = () => {
       const narrow = window.innerWidth < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75);
+      dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
       const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
       const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -225,7 +235,7 @@ export function WebGLCanvas() {
       }
       gl.viewport(0, 0, width, height);
       gl.uniform2f(uRes, width, height);
-      gl.uniform1f(uCell, (narrow ? 7.2 : 8.8) * dpr);
+      gl.uniform1f(uCell, (narrow ? 7.0 : 9.0) * dpr);
     };
 
     syncInkColor();
@@ -240,29 +250,28 @@ export function WebGLCanvas() {
       tstr: 0,
     };
 
-    let lastScrollY = window.scrollY;
-    let scrollVelocity = 0;
-
     const handlePointerMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
+      if (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      ) {
+        pointer.tstr = 0;
+        return;
+      }
       pointer.tx = (e.clientX - rect.left) * dpr;
       pointer.ty = (rect.height - (e.clientY - rect.top)) * dpr;
       if (pointer.x < -9000) {
         pointer.x = pointer.tx;
         pointer.y = pointer.ty;
       }
-      pointer.tstr = 0.85;
+      pointer.tstr = 0.9;
     };
 
     const handlePointerLeave = () => {
       pointer.tstr = 0;
-    };
-
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      const delta = currentY - lastScrollY;
-      lastScrollY = currentY;
-      scrollVelocity = Math.max(-40, Math.min(40, scrollVelocity + delta * 0.25));
     };
 
     let rafId = 0;
@@ -274,24 +283,28 @@ export function WebGLCanvas() {
         pointer.x += (pointer.tx - pointer.x) * 0.085;
         pointer.y += (pointer.ty - pointer.y) * 0.085;
         pointer.str += (pointer.tstr - pointer.str) * 0.06;
-        scrollVelocity *= 0.9;
       } else {
         pointer.str = 0;
-        scrollVelocity = 0;
       }
 
-      gl.uniform1f(uTime, (now - startTime) / 1000 + 12.0);
+      gl.uniform1f(uTime, animated ? (now - startTime) / 1000 + 8.0 : 8.0);
       gl.uniform2f(uMouse, pointer.x, pointer.y);
       gl.uniform1f(uMouseStr, pointer.str);
-      gl.uniform1f(uScrollVelocity, scrollVelocity);
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const tick = (now: number) => {
-      if (!motionRef.current || document.hidden) {
+      if (!motionRef.current || !isInView || document.hidden) {
         rafId = 0;
         return;
       }
@@ -302,75 +315,66 @@ export function WebGLCanvas() {
     };
 
     const startLoop = () => {
-      if (!rafId && motionRef.current && !document.hidden) {
+      if (!rafId && motionRef.current && isInView && !document.hidden) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const stopLoop = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
-
-    const handleVisibility = () => {
-      if (document.hidden || !motionRef.current) {
-        stopLoop();
-      } else {
+    const syncPlayback = () => {
+      if (motionRef.current && isInView && !document.hidden) {
         startLoop();
+      } else {
+        stopLoop();
+        drawFrame(performance.now(), false);
       }
     };
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      if (!motionRef.current) {
-        drawFrame(performance.now(), false);
-      }
+      drawFrame(performance.now(), motionRef.current && isInView);
     });
     resizeObserver.observe(canvas);
 
-    const themeObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.attributeName === "data-theme") {
-          syncInkColor();
-          if (!motionRef.current) {
-            drawFrame(performance.now(), false);
-          }
-        } else if (m.attributeName === "data-motion") {
-          if (motionRef.current && !document.hidden) {
-            startLoop();
-          } else {
-            stopLoop();
-            drawFrame(performance.now(), false);
-          }
-        }
-      }
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInView = Boolean(entries[0]?.isIntersecting);
+        syncPlayback();
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(canvas);
+
+    const unsubTheme = subscribeTheme(() => {
+      window.requestAnimationFrame(() => {
+        syncInkColor();
+        drawFrame(performance.now(), motionRef.current && isInView);
+      });
     });
-    themeObserver.observe(document.documentElement, {
+
+    const attrObserver = new MutationObserver(() => {
+      syncInkColor();
+      syncPlayback();
+    });
+    attrObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme", "data-motion"],
     });
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.addEventListener("pointerleave", handlePointerLeave);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener("visibilitychange", syncPlayback);
 
-    if (motionRef.current && !document.hidden) {
-      startLoop();
-    } else {
-      drawFrame(performance.now(), false);
-    }
+    syncPlayback();
 
     return () => {
       stopLoop();
       resizeObserver.disconnect();
-      themeObserver.disconnect();
+      io.disconnect();
+      unsubTheme();
+      attrObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("pointerleave", handlePointerLeave);
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("visibilitychange", handleVisibility);
+      document.removeEventListener("visibilitychange", syncPlayback);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
@@ -378,11 +382,5 @@ export function WebGLCanvas() {
     };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-55"
-    />
-  );
+  return <canvas ref={canvasRef} aria-hidden="true" className="hero__canvas" />;
 }

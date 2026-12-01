@@ -8,7 +8,6 @@ import {
 import localFont from "next/font/local";
 import { MotionProvider } from "@/components/core/MotionContext";
 import { LenisProvider } from "@/components/core/LenisProvider";
-import { WebGLCanvas } from "@/components/core/WebGLCanvas";
 import { InkTrail } from "@/components/core/InkTrail";
 import { CustomCursor } from "@/components/core/CustomCursor";
 import { ChapterRail } from "@/components/core/ChapterRail";
@@ -28,7 +27,8 @@ const anton = Anton({
 
 const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "variable",
+  axes: ["wdth"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -43,21 +43,21 @@ const instrumentSerif = Instrument_Serif({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
   display: "swap",
 });
 
 const shipporiMincho = localFont({
   src: "./fonts/shippori-mincho-kanji.woff2",
-  weight: "700",
+  weight: "800",
   style: "normal",
   variable: "--font-kanji",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#F4F1EA",
+  themeColor: "#ece7dc",
   width: "device-width",
   initialScale: 1,
 };
@@ -82,7 +82,9 @@ export const metadata: Metadata = {
     "Bengaluru",
     "Christ University",
   ],
-  authors: [{ name: "Devansh Gupta", url: "https://github.com/DevanshGupta099" }],
+  authors: [
+    { name: "Devansh Gupta", url: "https://github.com/DevanshGupta099" },
+  ],
   creator: "Devansh Gupta",
   openGraph: {
     title: "Devansh Gupta — Volume 01 · Full-Stack & Applied AI Engineer",
@@ -118,36 +120,44 @@ const bootstrapScript = `
 (function(){
   try {
     var root = document.documentElement;
+    var valid = ["blood", "aged", "indigo", "moss"];
     var savedTheme = localStorage.getItem("dg-theme");
-    if (savedTheme && ["paper", "blood", "aged", "indigo", "moss"].indexOf(savedTheme) > -1) {
+    if (savedTheme && valid.indexOf(savedTheme) > -1) {
       root.setAttribute("data-theme", savedTheme);
+    } else {
+      root.setAttribute("data-theme", "blood");
     }
+
     var savedMotion = localStorage.getItem("dg-motion");
     if (!savedMotion) {
       savedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
     }
     root.setAttribute("data-motion", savedMotion);
-    if (sessionStorage.getItem("dg-seen") === "1") {
-      root.setAttribute("data-preloader-seen", "1");
-    }
     root.classList.add("js");
 
-    var forceClearPreloader = function() {
+    var isHome = window.location.pathname === "/";
+    var seen = sessionStorage.getItem("dg-seen") === "1";
+    if (isHome && savedMotion === "on" && !seen) {
+      root.setAttribute("data-loading", "1");
+    } else {
+      root.removeAttribute("data-loading");
+      root.setAttribute("data-preloader-seen", "1");
+    }
+
+    window.__dgFallbackTimer = window.setTimeout(function() {
+      root.classList.add("fx-fallback");
+    }, 7000);
+
+    window.__dgLoaderFailsafe = window.setTimeout(function() {
       try {
-        root.setAttribute("data-preloader-seen", "1");
-        sessionStorage.setItem("dg-seen", "1");
-        var nodes = document.querySelectorAll("[data-preloader]");
-        for (var i = 0; i < nodes.length; i++) {
-          nodes[i].style.display = "none";
+        if (root.hasAttribute("data-loading")) {
+          root.removeAttribute("data-loading");
+          root.setAttribute("data-preloader-seen", "1");
+          sessionStorage.setItem("dg-seen", "1");
+          window.dispatchEvent(new Event("dg:intro"));
         }
-        if (document.body) {
-          document.body.style.overflow = "";
-        }
-        window.dispatchEvent(new Event("dg:intro"));
       } catch (err) {}
-    };
-    window.setTimeout(forceClearPreloader, 7000);
-    window.setTimeout(forceClearPreloader, 9000);
+    }, 9000);
   } catch (e) {}
 })();
 `;
@@ -188,7 +198,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="paper"
+      data-theme="blood"
       data-motion="on"
       suppressHydrationWarning
       className={`${anton.variable} ${archivo.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${shipporiMincho.variable}`}
@@ -200,19 +210,17 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] font-sans antialiased selection:bg-[var(--accent-vermilion)] selection:text-[var(--bg-panel)]">
+      <body>
         <MotionProvider>
           <LenisProvider>
             <Preloader />
             <PageTransition />
-            <WebGLCanvas />
             <InkTrail />
             <CustomCursor />
             <ChapterRail />
-            <div className="relative flex min-h-screen flex-col">
-              <Header />
-              <div className="flex-1">{children}</div>
-            </div>
+            <div className="grain" aria-hidden="true" />
+            <Header />
+            {children}
           </LenisProvider>
         </MotionProvider>
       </body>
