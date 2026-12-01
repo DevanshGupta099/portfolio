@@ -131,7 +131,7 @@ export function Header() {
             >
               DG
             </span>
-            <span className="hidden font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] sm:inline-block">
+            <span className="hidden font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] lg:inline-block">
               {portfolioData.contact.githubHandle}
             </span>
           </a>
@@ -139,7 +139,7 @@ export function Header() {
           {/* Center Quick Links */}
           <nav
             aria-label="Primary chapters"
-            className="hidden items-center gap-6 md:flex lg:gap-8"
+            className="hidden items-center gap-4 md:flex lg:gap-7"
           >
             {QUICK_NAV.map((item) => (
               <a
@@ -161,7 +161,7 @@ export function Header() {
           </nav>
 
           {/* Right Controls: Motion Indicator, Theme Dots & Menu Trigger */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4">
             <button
               type="button"
               onClick={toggleMotion}
