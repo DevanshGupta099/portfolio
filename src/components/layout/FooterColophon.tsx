@@ -40,10 +40,10 @@ export function FooterColophon() {
   };
 
   return (
-    <footer className="relative overflow-x-clip border-t border-[var(--bg-paper)]/25 bg-[var(--ink-primary)] text-[var(--bg-paper)]">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
-        {/* Back-Cover Lockup + Interactive 3D 6-Face Tankobon Volume */}
-        <div className="flex flex-col justify-between gap-8 border-b border-[var(--bg-paper)]/20 pb-12 sm:flex-row sm:items-center">
+    <footer className="relative overflow-x-clip border-t border-[#F4F1EA]/20 bg-[#0A0A0A] text-[#F4F1EA]">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+        {/* Back-Cover Lockup + Scaled Interactive 3D 6-Face Tankōbon Volume (170px × 230px) */}
+        <div className="flex flex-col justify-between gap-10 border-b border-[#F4F1EA]/20 pb-14 sm:flex-row sm:items-center">
           <div className="flex items-center gap-5 sm:gap-7">
             <span
               lang="ja"
@@ -53,30 +53,29 @@ export function FooterColophon() {
               {colophon.endSealKanji}
             </span>
             <div>
-              <p className="font-display-manga text-4xl leading-[0.9] sm:text-6xl lg:text-7xl">
+              <p className="font-display text-4xl leading-[0.9] tracking-tight uppercase sm:text-6xl lg:text-7xl">
                 {colophon.endLine}
               </p>
-              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-[var(--bg-paper)]/65">
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-[#F4F1EA]/65">
                 Back cover seal · Tankōbon Edition
               </p>
             </div>
           </div>
 
-          {/* Interactive 3D 6-Face Tankōbon Manga Book */}
+          {/* Scaled 3D 6-Face Tankōbon Manga Book (170px × 230px, 32px vivid red spine) */}
           <button
             type="button"
             onClick={handleReadAgain}
             onPointerMove={handleBookPointerMove}
             onPointerLeave={handleBookPointerLeave}
-            data-cursor="LINK"
             aria-label={`DG ${colophon.volumeLabel} Tankōbon volume — click to return to top`}
-            style={{ perspective: "900px" }}
-            className="group/book relative grid h-[176px] w-[154px] shrink-0 cursor-pointer place-items-center self-start focus-visible:outline-offset-4 sm:self-center"
+            style={{ perspective: "1000px" }}
+            className="group/book relative grid h-[268px] w-[224px] shrink-0 cursor-pointer place-items-center self-start focus-visible:outline-offset-4 sm:self-center"
           >
             <span
               style={{
-                width: "112px",
-                height: "154px",
+                width: "170px",
+                height: "230px",
                 transformStyle: "preserve-3d",
                 transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                 transition:
@@ -89,38 +88,43 @@ export function FooterColophon() {
               {/* 1. Front Cover (+Z) */}
               <span
                 style={{
-                  transform: "translateZ(13px)",
+                  transform: "translateZ(16px)",
                   backfaceVisibility: "hidden",
                 }}
-                className="absolute inset-0 flex flex-col justify-between border border-[#111111] bg-[var(--bg-paper)] p-2.5 text-[var(--ink-primary)] shadow-lg"
+                className="absolute inset-0 flex flex-col justify-between border border-[#0A0A0A] bg-[#F4F1EA] p-4 text-[#0A0A0A] shadow-2xl"
               >
-                <span className="flex items-center justify-between border-b border-[var(--ink-primary)]/25 pb-1 font-mono text-[8px] font-bold uppercase tracking-[0.12em]">
-                  <span>DG {colophon.volumeLabel}</span>
-                  <span className="text-[var(--accent-vermilion)]">2026</span>
+                <span className="flex items-center justify-between border-b border-[#0A0A0A]/25 pb-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
+                  <span>DG</span>
+                  <span className="text-[var(--accent-vermilion)]">
+                    VOL. 01
+                  </span>
                 </span>
 
-                <span className="my-auto flex flex-col items-start gap-1">
+                <span className="my-auto flex flex-col items-start gap-2">
                   <span
                     style={{
                       clipPath:
                         "polygon(0 0, 100% 0, 100% 100%, 18% 100%, 0 82%)",
                     }}
-                    className="font-display-manga grid h-9 w-9 place-items-center bg-[var(--ink-primary)] text-lg leading-none text-[var(--bg-paper)]"
+                    className="font-display grid h-12 w-12 place-items-center bg-[#0A0A0A] text-2xl leading-none uppercase text-[#F4F1EA]"
                   >
                     DG
                   </span>
-                  <span className="font-display-manga text-base leading-[0.95] tracking-tight">
+                  <span className="font-display block text-[1.65rem] leading-[0.92] tracking-tight uppercase">
                     {colophon.author}
+                  </span>
+                  <span className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#52504B]">
+                    Full Stack &amp; AI Engineer
                   </span>
                 </span>
 
-                <span className="flex items-end justify-between border-t border-[var(--ink-primary)]/20 pt-1">
-                  <span className="font-mono text-[7px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-                    Edition
+                <span className="flex items-end justify-between border-t border-[#0A0A0A]/20 pt-2">
+                  <span className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[#52504B]">
+                    2026 Edition
                   </span>
                   <span
                     lang="ja"
-                    className="font-kanji-stamp grid h-5 w-5 place-items-center bg-[var(--accent-vermilion)] text-[11px] leading-none text-[var(--ink-on-accent)]"
+                    className="font-kanji-stamp grid h-6 w-6 place-items-center bg-[var(--accent-vermilion)] text-xs leading-none text-[var(--ink-on-accent)]"
                   >
                     {colophon.endSealKanji}
                   </span>
@@ -131,49 +135,49 @@ export function FooterColophon() {
               <span
                 aria-hidden="true"
                 style={{
-                  transform: "rotateY(180deg) translateZ(13px)",
+                  transform: "rotateY(180deg) translateZ(16px)",
                   backfaceVisibility: "hidden",
                 }}
-                className="absolute inset-0 flex flex-col justify-between border border-[#F4F1EA]/30 bg-[#181817] p-2.5 text-[#F4F1EA]"
+                className="absolute inset-0 flex flex-col justify-between border border-[#F4F1EA]/30 bg-[#141413] p-4 text-[#F4F1EA]"
               >
-                <span className="font-mono text-[7.5px] uppercase tracking-[0.14em] text-[#F4F1EA]/65">
+                <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#F4F1EA]/65">
                   Tankōbon Back
                 </span>
-                <span className="font-display-manga text-lg leading-none text-[var(--accent-vermilion)]">
+                <span className="font-display text-2xl leading-none uppercase text-[var(--accent-vermilion)]">
                   {colophon.endLine}
                 </span>
-                <span className="flex gap-0.5 opacity-60">
-                  <span className="h-3 w-1 bg-[#F4F1EA]" />
-                  <span className="h-3 w-0.5 bg-[#F4F1EA]" />
-                  <span className="h-3 w-1.5 bg-[#F4F1EA]" />
-                  <span className="h-3 w-0.5 bg-[#F4F1EA]" />
-                  <span className="h-3 w-1 bg-[#F4F1EA]" />
+                <span className="flex gap-1 opacity-60">
+                  <span className="h-4 w-1.5 bg-[#F4F1EA]" />
+                  <span className="h-4 w-0.5 bg-[#F4F1EA]" />
+                  <span className="h-4 w-2 bg-[#F4F1EA]" />
+                  <span className="h-4 w-0.5 bg-[#F4F1EA]" />
+                  <span className="h-4 w-1.5 bg-[#F4F1EA]" />
                 </span>
               </span>
 
-              {/* 3. Printed Left Spine (-X) */}
+              {/* 3. Vivid Red/Accent Printed Left Spine (-X) */}
               <span
                 aria-hidden="true"
                 style={{
-                  width: "26px",
-                  height: "154px",
+                  width: "32px",
+                  height: "230px",
                   left: "50%",
-                  marginLeft: "-13px",
-                  transform: "rotateY(-90deg) translateZ(56px)",
+                  marginLeft: "-16px",
+                  transform: "rotateY(-90deg) translateZ(85px)",
                   backfaceVisibility: "hidden",
                 }}
-                className="absolute top-0 flex flex-col items-center justify-between border border-[#111111] bg-[var(--accent-vermilion)] py-2 text-[var(--ink-on-accent)]"
+                className="absolute top-0 flex flex-col items-center justify-between border border-[#0A0A0A] bg-[var(--accent-vermilion)] py-3 text-[var(--ink-on-accent)]"
               >
-                <span className="font-mono text-[7px] font-bold tracking-wider">
+                <span className="font-mono text-[8.5px] font-bold tracking-wider">
                   DG
                 </span>
                 <span
                   style={{ writingMode: "vertical-rl" }}
-                  className="font-mono rotate-180 text-[8px] font-bold uppercase tracking-[0.16em]"
+                  className="font-mono rotate-180 text-[10px] font-bold uppercase tracking-[0.18em]"
                 >
-                  {colophon.volumeLabel}
+                  VOL. 01 · {colophon.author}
                 </span>
-                <span lang="ja" className="font-kanji-stamp text-[10px]">
+                <span lang="ja" className="font-kanji-stamp text-xs">
                   {colophon.endSealKanji}
                 </span>
               </span>
@@ -182,51 +186,51 @@ export function FooterColophon() {
               <span
                 aria-hidden="true"
                 style={{
-                  width: "26px",
-                  height: "152px",
+                  width: "32px",
+                  height: "228px",
                   left: "50%",
                   top: "1px",
-                  marginLeft: "-13px",
-                  transform: "rotateY(90deg) translateZ(55px)",
+                  marginLeft: "-16px",
+                  transform: "rotateY(90deg) translateZ(84px)",
                   backfaceVisibility: "hidden",
                   backgroundImage:
                     "repeating-linear-gradient(to right, #FAF5E8 0px, #FAF5E8 2px, #D7CEB8 2px, #D7CEB8 3px)",
                 }}
-                className="absolute border-y border-[#111111]/40"
+                className="absolute border-y border-[#0A0A0A]/45"
               />
 
               {/* 5. Cream Textured Top Page-Edge Block (-Y) */}
               <span
                 aria-hidden="true"
                 style={{
-                  width: "110px",
-                  height: "26px",
+                  width: "168px",
+                  height: "32px",
                   left: "1px",
                   top: "50%",
-                  marginTop: "-13px",
-                  transform: "rotateX(90deg) translateZ(76px)",
+                  marginTop: "-16px",
+                  transform: "rotateX(90deg) translateZ(114px)",
                   backfaceVisibility: "hidden",
                   backgroundImage:
                     "repeating-linear-gradient(to bottom, #FAF5E8 0px, #FAF5E8 2px, #D7CEB8 2px, #D7CEB8 3px)",
                 }}
-                className="absolute border-x border-[#111111]/40"
+                className="absolute border-x border-[#0A0A0A]/45"
               />
 
               {/* 6. Cream Textured Bottom Page-Edge Block (+Y) */}
               <span
                 aria-hidden="true"
                 style={{
-                  width: "110px",
-                  height: "26px",
+                  width: "168px",
+                  height: "32px",
                   left: "1px",
                   top: "50%",
-                  marginTop: "-13px",
-                  transform: "rotateX(-90deg) translateZ(76px)",
+                  marginTop: "-16px",
+                  transform: "rotateX(-90deg) translateZ(114px)",
                   backfaceVisibility: "hidden",
                   backgroundImage:
                     "repeating-linear-gradient(to bottom, #FAF5E8 0px, #FAF5E8 2px, #D7CEB8 2px, #D7CEB8 3px)",
                 }}
-                className="absolute border-x border-[#111111]/40"
+                className="absolute border-x border-[#0A0A0A]/45"
               />
             </span>
           </button>
@@ -235,10 +239,10 @@ export function FooterColophon() {
         {/* Multi-column Colophon Metadata Table */}
         <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)]/60">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F4F1EA]/60">
               Author
             </p>
-            <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--bg-paper)]/90">
+            <p className="mt-2 font-sans text-sm leading-relaxed text-[#F4F1EA]/90">
               {colophon.author}
               <br />
               {colophon.roleAndCity}
@@ -246,29 +250,29 @@ export function FooterColophon() {
           </div>
 
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)]/60">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F4F1EA]/60">
               Set in
             </p>
-            <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--bg-paper)]/90">
+            <p className="mt-2 font-sans text-sm leading-relaxed text-[#F4F1EA]/90">
               {colophon.typefaces.join(", ")}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)]/60">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F4F1EA]/60">
               Made with
             </p>
-            <p className="mt-2 font-sans text-sm leading-relaxed text-[var(--bg-paper)]/90">
+            <p className="mt-2 font-sans text-sm leading-relaxed text-[#F4F1EA]/90">
               Next.js, TypeScript, GSAP, Lenis and hand-written WebGL
             </p>
           </div>
 
           <div className="flex flex-col items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)]/60">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F4F1EA]/60">
                 © {colophon.copyrightYear}
               </p>
-              <p className="mt-2 font-sans text-sm text-[var(--bg-paper)]/90">
+              <p className="mt-2 font-sans text-sm text-[#F4F1EA]/90">
                 {colophon.author}.
               </p>
             </div>
@@ -276,8 +280,7 @@ export function FooterColophon() {
             <button
               type="button"
               onClick={handleReadAgain}
-              data-cursor="LINK"
-              className="group inline-flex cursor-pointer items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)] underline decoration-[var(--accent-vermilion)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)]"
+              className="group inline-flex cursor-pointer items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F4F1EA] underline decoration-[var(--accent-vermilion)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)]"
             >
               <span>Read it again</span>
               <ArrowUp

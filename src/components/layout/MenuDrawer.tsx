@@ -149,7 +149,6 @@ export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            data-cursor="VISIT"
             className="inline-flex items-center gap-1 uppercase tracking-[0.12em] text-[#F4F1EA]/75 underline decoration-[#F4F1EA]/30 underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
           >
             <span>Resume</span>
@@ -167,7 +166,7 @@ export function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
               className={cn(
                 "h-2 w-2 rounded-full",
                 motionEnabled
-                  ? "animate-pulse bg-[var(--accent-live)]"
+                  ? "animate-pulse bg-[var(--accent-vermilion)]"
                   : "border border-[#F4F1EA]/60 bg-transparent"
               )}
             />

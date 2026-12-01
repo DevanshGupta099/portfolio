@@ -696,7 +696,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       id: "shelf-contentpilot",
-      number: "07",
+      number: "A1",
       title: "ContentPilot AI",
       shortLabel: "Turborepo · pgvector",
       badge: "RAG CMS",
@@ -704,13 +704,14 @@ export const portfolioData: PortfolioData = {
       spineVariant: "ink",
       heightScale: 0.94,
       thicknessScale: 0.98,
+      isSideBuild: true,
       href: "/work/contentpilot-ai",
       githubUrl:
         "https://github.com/DevanshGupta099/AI-Native-Headless-CMS-with-RAG-Content-Assistant-Agentic-Personalization",
     },
     {
       id: "shelf-canteen",
-      number: "A1",
+      number: "A2",
       title: "Canteen Rush",
       shortLabel: "React · Express",
       badge: "Full-Stack",
@@ -723,7 +724,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       id: "shelf-sobha",
-      number: "A2",
+      number: "A3",
       title: "Sobha Hartland II",
       shortLabel: "Production Client",
       badge: "Live Site",
@@ -737,7 +738,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       id: "shelf-zorvyn",
-      number: "A3",
+      number: "A4",
       title: "Zorvyn",
       shortLabel: "Finance SaaS UI",
       badge: "Live Site",

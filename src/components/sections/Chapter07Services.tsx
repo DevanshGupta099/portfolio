@@ -33,7 +33,7 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
   useGSAP(
     () => {
       if (!motionEnabled) {
-        gsap.set([".service-card", ".services-aura"], {
+        gsap.set([".service-row", ".services-aura"], {
           clearProps: "all",
         });
         return;
@@ -41,9 +41,9 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
 
       gsap.fromTo(
         ".services-aura",
-        { yPercent: -10 },
+        { yPercent: -6 },
         {
-          yPercent: 10,
+          yPercent: 6,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -55,7 +55,7 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
       );
 
       gsap.fromTo(
-        ".service-card",
+        ".service-row",
         { y: 24, opacity: 0 },
         {
           y: 0,
@@ -65,7 +65,7 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
           ease: "power4.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
-            trigger: ".services-grid",
+            trigger: ".services-list",
             start: "top 86%",
             once: true,
           },
@@ -96,61 +96,67 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="relative overflow-hidden border-b border-[var(--ink-primary)] bg-[var(--accent-vermilion)] text-[var(--ink-on-accent)]"
+      className="relative overflow-x-clip border-b border-[var(--ink-primary)] bg-[var(--accent-vermilion)] text-[var(--ink-on-accent)]"
     >
-      {/* Subtle Monochrome Radial Manga Speed-Line Parallax Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <img
-          src="/art/services-aura.webp"
-          alt=""
-          loading="lazy"
-          className="services-aura absolute -inset-y-[14%] inset-x-0 h-[128%] w-full object-cover opacity-[0.22] mix-blend-multiply select-none"
-        />
-      </div>
+      <div className="mx-auto max-w-7xl px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-28 lg:px-12">
+        {/* Top Header Split: Left Intro + Right mix-blend-multiply Aura Character over Translucent 07 */}
+        <header className="relative mb-14 grid items-center gap-8 sm:mb-16 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-6">
+            <p className="font-label-mono flex flex-wrap items-baseline gap-2.5 text-[var(--ink-on-accent)]/85">
+              <span
+                lang="ja"
+                aria-hidden="true"
+                className="font-kanji-stamp text-base text-white"
+              >
+                {ch07.kanji}
+              </span>
+              <span aria-hidden="true">//</span>
+              <span>
+                Chapter {ch07.no} — {ch07.title}
+              </span>
+            </p>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-20 pb-20 sm:px-8 sm:pt-28 sm:pb-28 lg:px-12">
-        {/* Chapter Header */}
-        <header className="relative mb-12 sm:mb-16">
-          <span
-            aria-hidden="true"
-            className="font-display-manga pointer-events-none absolute -top-8 right-0 text-[7.5rem] leading-none text-transparent opacity-20 select-none sm:text-[13rem] lg:text-[17rem]"
-            style={{ WebkitTextStroke: "1.5px var(--ink-on-accent)" }}
-          >
-            07
-          </span>
-
-          <p className="font-label-mono flex flex-wrap items-baseline gap-2.5 text-[var(--ink-on-accent)]/85">
-            <span
-              lang="ja"
-              aria-hidden="true"
-              className="font-kanji-stamp text-base text-[var(--ink-on-accent)]"
+            <h2
+              id="services-heading"
+              className="font-display mt-3 text-6xl leading-[0.88] tracking-tight uppercase text-white sm:text-8xl lg:text-[7rem]"
             >
-              {ch07.kanji}
-            </span>
-            <span aria-hidden="true">//</span>
-            <span>
-              Chapter {ch07.no} — {ch07.title}
-            </span>
-          </p>
+              For hire
+            </h2>
 
-          <h2
-            id="services-heading"
-            className="font-display-manga mt-3 text-5xl leading-[0.9] sm:text-7xl lg:text-8xl"
-          >
-            For hire
-          </h2>
+            <p className="mt-5 max-w-lg font-sans text-base leading-relaxed text-[var(--ink-on-accent)]/90 sm:text-lg">
+              Four engineering capabilities I execute end to end — each backed
+              by production systems already shipped.
+            </p>
+          </div>
 
-          <p className="mt-4 max-w-xl font-sans text-base leading-relaxed text-[var(--ink-on-accent)]/90">
-            Four engineering capabilities I execute end to end — each backed by
-            production systems already shipped.
-          </p>
+          <div className="relative flex items-center justify-center lg:col-span-6">
+            <span
+              aria-hidden="true"
+              className="font-display-manga pointer-events-none absolute -top-6 right-0 text-[8.5rem] leading-none text-transparent opacity-25 select-none sm:text-[13rem] lg:text-[16rem]"
+              style={{ WebkitTextStroke: "2px rgba(255, 255, 255, 0.85)" }}
+            >
+              07
+            </span>
+
+            <div className="relative w-full max-w-[34rem] overflow-hidden">
+              <img
+                src="/art/services-aura-char.webp"
+                alt="Monochrome manga silhouette surrounded by swirling ink aura"
+                loading="lazy"
+                style={{
+                  maskImage:
+                    "radial-gradient(ellipse 92% 90% at 50% 50%, #000 72%, transparent 100%)",
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 92% 90% at 50% 50%, #000 72%, transparent 100%)",
+                }}
+                className="services-aura block h-auto w-full object-contain mix-blend-multiply select-none"
+              />
+            </div>
+          </div>
         </header>
 
-        {/* 2x2 Bordered Capability Grid */}
-        <ol className="services-grid grid grid-cols-1 gap-px border border-[#111111] bg-[#111111] md:grid-cols-2">
+        {/* 4 Full-Width Horizontal Editorial Rows */}
+        <ol className="services-list border-t border-[rgba(10,10,10,0.35)]">
           {services.map((service) => {
             const mappedCategory =
               SERVICE_CATEGORY_MAP[service.number] ?? "Full stack build";
@@ -158,46 +164,53 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
             return (
               <li
                 key={service.number}
-                className="service-card flex flex-col justify-between bg-[var(--bg-panel)] p-6 text-[var(--ink-primary)] sm:p-8"
+                className="service-row grid gap-5 border-b border-[rgba(10,10,10,0.35)] py-7 sm:py-9 lg:grid-cols-12 lg:items-center lg:gap-10"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="bg-[var(--ink-primary)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--bg-paper)]">
-                      {service.number}
-                    </span>
+                {/* Left: Index + Giant White Anton Title */}
+                <div className="flex items-baseline gap-4 sm:gap-5 lg:col-span-6">
+                  <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#0A0A0A]/75">
+                    {service.number}
+                  </span>
+                  <h3 className="font-display text-4xl leading-[0.94] tracking-tight uppercase text-white sm:text-6xl">
+                    {service.title}
+                  </h3>
+                </div>
+
+                {/* Right: Light Copy + Bordered PROOF Chip + Select Track */}
+                <div className="flex flex-col gap-4 lg:col-span-6">
+                  <p className="font-sans text-sm leading-relaxed text-[var(--ink-on-accent)]/90 sm:text-base">
+                    {service.description}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-white/90">
+                      <span className="border border-white/60 px-2 py-0.5 text-[10px] font-bold text-white">
+                        Proof
+                      </span>
+                      <span>{service.proof.join(" · ")}</span>
+                    </p>
+
                     <button
                       type="button"
                       onClick={() => handleStartProject(mappedCategory)}
-                      className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-vermilion)] underline underline-offset-4 transition-colors hover:text-[var(--ink-primary)]"
+                      className="group inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white underline decoration-white/50 underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:decoration-[#0A0A0A]"
                     >
                       <span>Select track</span>
-                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
                     </button>
                   </div>
-
-                  <h3 className="font-display-manga mt-5 text-4xl leading-[0.94] sm:text-5xl">
-                    {service.title}
-                  </h3>
-
-                  <p className="mt-3 font-sans text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-                    {service.description}
-                  </p>
                 </div>
-
-                <p className="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-ink)] pt-4 font-mono text-xs uppercase tracking-[0.08em] text-[var(--ink-primary)]">
-                  <span className="bg-[var(--ink-primary)] px-2 py-0.5 text-[10px] font-bold text-[var(--bg-paper)]">
-                    Proof
-                  </span>
-                  <span>{service.proof.join(" · ")}</span>
-                </p>
               </li>
             );
           })}
         </ol>
 
         {/* Bottom CTA */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-serif-quote text-2xl italic text-[var(--ink-on-accent)] sm:text-3xl">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 sm:mt-12">
+          <p className="font-serif-quote text-2xl italic text-white sm:text-3xl">
             Have an architecture, AI workflow, or product sprint in mind?
           </p>
 
@@ -208,7 +221,7 @@ export function Chapter07Services({ onStartProject }: Chapter07ServicesProps) {
               clipPath:
                 "polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
             }}
-            className="group inline-flex cursor-pointer items-center gap-2.5 bg-[#111111] px-6 py-3.5 pr-8 font-sans text-xs font-extrabold uppercase tracking-[0.12em] text-[#F4F1EA] transition-colors hover:bg-[#FAF8F3] hover:text-[#111111]"
+            className="group inline-flex cursor-pointer items-center gap-2.5 bg-[#0A0A0A] px-6 py-3.5 pr-8 font-sans text-xs font-extrabold uppercase tracking-[0.12em] text-[#F4F1EA] transition-colors hover:bg-[#FAF8F3] hover:text-[#0A0A0A]"
           >
             <span>Start a project</span>
             <ArrowRight

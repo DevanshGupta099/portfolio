@@ -136,54 +136,33 @@ export function Header() {
             </span>
           </a>
 
-          {/* Center Quick Links */}
-          <nav
-            aria-label="Primary chapters"
-            className="hidden items-center gap-4 md:flex lg:gap-7"
-          >
-            {QUICK_NAV.map((item) => (
-              <a
-                key={item.target}
-                href={item.target}
-                data-cursor="LINK"
-                onClick={(e) => handleJump(e, item.target)}
-                className="group relative inline-flex items-baseline gap-1.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] after:absolute after:right-0 after:bottom-0.5 after:left-0 after:h-[2px] after:origin-left after:scale-x-0 after:bg-[var(--accent-vermilion)] after:transition-transform after:duration-200 hover:after:scale-x-100"
-              >
-                <span
-                  aria-hidden="true"
-                  className="text-[10px] text-[var(--ink-secondary)]"
-                >
-                  {item.no}
-                </span>
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </nav>
-
-          {/* Right Controls: Motion Indicator, Theme Dots & Menu Trigger */}
-          <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4">
-            <button
-              type="button"
-              onClick={toggleMotion}
-              aria-pressed={motionEnabled}
-              title={motionEnabled ? "Turn animation off" : "Turn animation on"}
-              className="inline-flex cursor-pointer items-center gap-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] sm:text-[11px]"
+          {/* Right-Aligned Nav Links, Theme Dots, Motion Toggle & Mobile Menu Trigger */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 lg:gap-5">
+            <nav
+              aria-label="Primary chapters"
+              className="hidden items-center gap-5 min-[900px]:flex lg:gap-6"
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full transition-colors",
-                  motionEnabled
-                    ? "animate-pulse bg-[var(--accent-live)]"
-                    : "border border-[var(--ink-secondary)] bg-transparent"
-                )}
-              />
-              <span>Motion {motionEnabled ? "on" : "off"}</span>
-            </button>
+              {QUICK_NAV.map((item) => (
+                <a
+                  key={item.target}
+                  href={item.target}
+                  onClick={(e) => handleJump(e, item.target)}
+                  className="group relative inline-flex items-baseline gap-1.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] after:absolute after:right-0 after:bottom-0.5 after:left-0 after:h-[2px] after:origin-left after:scale-x-0 after:bg-[var(--accent-vermilion)] after:transition-transform after:duration-200 hover:after:scale-x-100"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="text-[10px] text-[var(--ink-secondary)]"
+                  >
+                    {item.no}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </nav>
 
             <span
               aria-hidden="true"
-              className="h-3 w-px bg-[var(--border-ink)]"
+              className="hidden h-3.5 w-px bg-[var(--border-ink)] min-[900px]:block"
             />
 
             <div
@@ -229,10 +208,34 @@ export function Header() {
 
             <button
               type="button"
+              onClick={toggleMotion}
+              aria-pressed={motionEnabled}
+              title={motionEnabled ? "Turn animation off" : "Turn animation on"}
+              className="inline-flex cursor-pointer items-center gap-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] sm:text-[11px]"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full transition-colors",
+                  motionEnabled
+                    ? "animate-pulse bg-[var(--accent-vermilion)]"
+                    : "border border-[var(--ink-secondary)] bg-transparent"
+                )}
+              />
+              <span>Motion {motionEnabled ? "on" : "off"}</span>
+            </button>
+
+            <span
+              aria-hidden="true"
+              className="h-3 w-px bg-[var(--border-ink)] min-[900px]:hidden"
+            />
+
+            <button
+              type="button"
               onClick={() => setMenuOpen(true)}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
-              className="group/menu inline-flex cursor-pointer items-center gap-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-vermilion)] sm:text-xs"
+              className="group/menu inline-flex cursor-pointer items-center gap-2 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-vermilion)] min-[900px]:hidden sm:text-xs"
             >
               <span
                 aria-hidden="true"

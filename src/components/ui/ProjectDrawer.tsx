@@ -260,7 +260,6 @@ export function ProjectDrawer({
             <Link
               href={`/work/${project.slug}`}
               onClick={onClose}
-              data-cursor="OPEN"
               className="inline-flex items-center gap-2 bg-[var(--accent-vermilion)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-on-accent)] transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)]"
             >
               <span>Full chapter page</span>
@@ -271,7 +270,6 @@ export function ProjectDrawer({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-cursor="VISIT"
                 className="inline-flex items-center gap-2 bg-[var(--ink-primary)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)] transition-colors hover:bg-[var(--accent-vermilion)] hover:text-[var(--ink-on-accent)]"
               >
                 <span>Live Demo</span>
@@ -282,7 +280,6 @@ export function ProjectDrawer({
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              data-cursor="VISIT"
               className="inline-flex items-center gap-2 border border-[var(--ink-primary)] bg-[var(--bg-paper)] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)]"
             >
               <span>GitHub Source</span>

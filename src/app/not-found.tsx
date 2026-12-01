@@ -66,7 +66,6 @@ export default function NotFound() {
           <div className="mt-8">
             <Link
               href="/"
-              data-cursor="LINK"
               style={{
                 clipPath:
                   "polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",

@@ -109,7 +109,7 @@ export function Chapter05Experience({
         {/* Chronological Timeline Entries */}
         <ol className="xp-list border-t border-[var(--ink-primary)]">
           {/* 01 // Active Internship + Shipped Deliverables */}
-          <li className="xp-entry grid gap-6 border-b border-[var(--ink-primary)] py-8 sm:py-10 lg:grid-cols-12 lg:gap-10">
+          <li className="xp-entry grid gap-6 border-b border-[var(--ink-primary)] py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-between gap-4 lg:col-span-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
@@ -129,59 +129,59 @@ export function Chapter05Experience({
 
               <span
                 aria-hidden="true"
-                className="font-display-manga outline-text hidden text-8xl leading-none opacity-45 select-none lg:block"
+                className="font-display outline-text hidden text-[clamp(4.5rem,8vw,7rem)] leading-none tracking-tight opacity-50 select-none lg:block"
               >
                 {experience.internship.number}
               </span>
             </div>
 
             <div className="lg:col-span-9">
-              <h3 className="font-display-manga text-3xl leading-[0.96] sm:text-5xl">
+              <h3 className="font-display text-4xl leading-[0.94] tracking-tight uppercase sm:text-5xl lg:text-[3.5rem]">
                 {experience.internship.role}
               </h3>
-              <p className="mt-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+              <p className="mt-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
                 {experience.internship.organization} ·{" "}
                 {experience.internship.location}
               </p>
 
               {/* 3-Column Nested Shipped Deliverables */}
-              <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <ul className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
                 {experience.internship.deliverables.map((ship) => (
                   <li
                     key={ship.number}
-                    className="flex flex-col justify-between border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-4"
+                    className="flex flex-col justify-between border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-5"
                   >
                     <div>
-                      <span className="inline-block bg-[var(--ink-primary)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--bg-paper)]">
+                      <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-vermilion)]">
                         {ship.number}
                       </span>
-                      <h4 className="font-display-manga mt-3 text-2xl leading-none">
+                      <h4 className="font-display mt-2.5 text-3xl leading-[0.95] tracking-tight uppercase text-[var(--ink-primary)] sm:text-[2.1rem]">
                         {ship.label}
                       </h4>
                     </div>
-                    <p className="mt-2.5 font-sans text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+                    <p className="mt-3 font-sans text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
                       {ship.detail}
                     </p>
                   </li>
                 ))}
               </ul>
 
-              {/* Prior Production Internships */}
-              <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {/* Prior Production Internships — Breathable Aligned Sub-Grid */}
+              <div className="mt-7 grid grid-cols-1 gap-4 border-t border-[var(--border-ink)] pt-6 md:grid-cols-2">
                 {experience.internship.previousExperiences.map((prev) => (
                   <div
                     key={prev.organization}
-                    className="flex flex-col justify-between border border-[var(--border-ink)] bg-[var(--bg-paper)] p-4"
+                    className="flex flex-col justify-between border border-[var(--border-ink)] bg-[var(--bg-paper)] p-5"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
                         <span>{prev.organization}</span>
                         <span>{prev.period}</span>
                       </div>
-                      <p className="mt-1 font-sans text-sm font-bold text-[var(--ink-primary)]">
+                      <p className="mt-2 font-sans text-base font-bold text-[var(--ink-primary)]">
                         {prev.role}
                       </p>
-                      <p className="mt-1.5 font-sans text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      <p className="mt-1.5 font-sans text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
                         {prev.summary}
                       </p>
                     </div>
@@ -190,8 +190,7 @@ export function Chapter05Experience({
                         href={prev.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        data-cursor="VISIT"
-                        className="mt-3 inline-flex items-center gap-1 self-start font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-vermilion)] underline underline-offset-4"
+                        className="mt-4 inline-flex items-center gap-1 self-start font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-vermilion)] underline underline-offset-4 transition-colors hover:text-[var(--ink-primary)]"
                       >
                         <span>Inspect live build</span>
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -204,24 +203,24 @@ export function Chapter05Experience({
           </li>
 
           {/* 02 // Independent / Freelance Capabilities */}
-          <li className="xp-entry grid gap-6 border-b border-[var(--ink-primary)] py-8 sm:py-10 lg:grid-cols-12 lg:gap-10">
+          <li className="xp-entry grid gap-6 border-b border-[var(--ink-primary)] py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-between gap-4 lg:col-span-3">
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                 {experience.freelance.period}
               </span>
               <span
                 aria-hidden="true"
-                className="font-display-manga outline-text hidden text-8xl leading-none opacity-45 select-none lg:block"
+                className="font-display outline-text hidden text-[clamp(4.5rem,8vw,7rem)] leading-none tracking-tight opacity-50 select-none lg:block"
               >
                 {experience.freelance.number}
               </span>
             </div>
 
             <div className="lg:col-span-9">
-              <h3 className="font-display-manga text-3xl leading-[0.96] sm:text-5xl">
+              <h3 className="font-display text-4xl leading-[0.94] tracking-tight uppercase sm:text-5xl lg:text-[3.5rem]">
                 {experience.freelance.role}
               </h3>
-              <p className="mt-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+              <p className="mt-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
                 {experience.freelance.organization}
               </p>
 
@@ -257,14 +256,14 @@ export function Chapter05Experience({
           </li>
 
           {/* 03 // Academic Background */}
-          <li className="xp-entry grid gap-6 border-b border-[var(--ink-primary)] py-8 sm:py-10 lg:grid-cols-12 lg:gap-10">
+          <li className="xp-entry grid gap-6 border-b border-[var(--ink-primary)] py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-between gap-4 lg:col-span-3">
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                 {experience.education.period}
               </span>
               <span
                 aria-hidden="true"
-                className="font-display-manga outline-text hidden text-8xl leading-none opacity-45 select-none lg:block"
+                className="font-display outline-text hidden text-[clamp(4.5rem,8vw,7rem)] leading-none tracking-tight opacity-50 select-none lg:block"
               >
                 {experience.education.number}
               </span>
@@ -272,7 +271,7 @@ export function Chapter05Experience({
 
             <div className="lg:col-span-9">
               <div className="flex flex-wrap items-center gap-3">
-                <h3 className="font-display-manga text-3xl leading-[0.96] sm:text-5xl">
+                <h3 className="font-display text-4xl leading-[0.94] tracking-tight uppercase sm:text-5xl lg:text-[3.5rem]">
                   {experience.education.degree}
                 </h3>
                 <span className="border border-[var(--ink-primary)] bg-[var(--bg-panel)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]">
@@ -280,7 +279,7 @@ export function Chapter05Experience({
                 </span>
               </div>
 
-              <p className="mt-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+              <p className="mt-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
                 {experience.education.institution} ·{" "}
                 {experience.education.location}
               </p>
@@ -289,7 +288,7 @@ export function Chapter05Experience({
                 {experience.education.focus}
               </p>
 
-              <div className="mt-5 border-t border-[var(--border-ink)] pt-4">
+              <div className="mt-6 border-t border-[var(--border-ink)] pt-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-sans text-base font-bold text-[var(--ink-primary)]">
                     {experience.education.priorDegree.degree} —{" "}

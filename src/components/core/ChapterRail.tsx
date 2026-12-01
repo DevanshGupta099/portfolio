@@ -3,37 +3,47 @@
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { portfolioData, type ChapterMeta } from "@/data/portfolio";
-import { useLenis } from "./LenisProvider";
 import { cn } from "@/lib/utils";
+
+type SurfaceTone = "paper" | "ink" | "accent";
 
 export function ChapterRail() {
   const pathname = usePathname();
   const { chapters } = portfolioData;
-  const { scrollTo } = useLenis();
   const [activeId, setActiveId] = useState<ChapterMeta["id"]>("opening");
+  const [surfaceTone, setSurfaceTone] = useState<SurfaceTone>("paper");
 
   useEffect(() => {
     if (pathname !== "/") return;
+
     const sections = chapters
       .map((ch) => document.getElementById(ch.id))
       .filter((el): el is HTMLElement => Boolean(el));
 
     if (sections.length === 0) return;
 
-    const intersecting = new Set<string>();
+    const footerEl = document.querySelector("footer");
+    const intersectingCenter = new Set<string>();
+    const intersectingBottom = new Set<string>();
+
+    const resolveToneFromKey = (key: string): SurfaceTone => {
+      if (key === "services") return "accent";
+      if (key === "stack" || key === "contact" || key === "footer") {
+        return "ink";
+      }
+      return "paper";
+    };
 
     const pickActive = () => {
-      if (intersecting.size > 0) {
-        // Pick the last intersecting chapter in document order near viewport center
+      if (intersectingCenter.size > 0) {
         for (let i = chapters.length - 1; i >= 0; i--) {
-          if (intersecting.has(chapters[i].id)) {
+          if (intersectingCenter.has(chapters[i].id)) {
             setActiveId(chapters[i].id);
             return;
           }
         }
       }
 
-      // Fallback to section closest to viewport center if none straddles the band
       const centerY = window.innerHeight * 0.45;
       let bestId: ChapterMeta["id"] = chapters[0].id;
       let bestDist = Number.POSITIVE_INFINITY;
@@ -44,7 +54,10 @@ export function ChapterRail() {
         const dist =
           centerY >= rect.top && centerY <= rect.bottom
             ? 0
-            : Math.min(Math.abs(rect.top - centerY), Math.abs(rect.bottom - centerY));
+            : Math.min(
+                Math.abs(rect.top - centerY),
+                Math.abs(rect.bottom - centerY)
+              );
         if (dist < bestDist) {
           bestDist = dist;
           bestId = ch.id;
@@ -53,13 +66,47 @@ export function ChapterRail() {
       setActiveId(bestId);
     };
 
-    const observer = new IntersectionObserver(
+    const pickBottomTone = () => {
+      if (intersectingBottom.has("footer")) {
+        setSurfaceTone("ink");
+        return;
+      }
+      if (intersectingBottom.size > 0) {
+        for (let i = chapters.length - 1; i >= 0; i--) {
+          if (intersectingBottom.has(chapters[i].id)) {
+            setSurfaceTone(resolveToneFromKey(chapters[i].id));
+            return;
+          }
+        }
+      }
+
+      const probeY = Math.max(0, window.innerHeight - 84);
+      if (footerEl) {
+        const fRect = footerEl.getBoundingClientRect();
+        if (probeY >= fRect.top && probeY <= fRect.bottom) {
+          setSurfaceTone("ink");
+          return;
+        }
+      }
+      for (let i = chapters.length - 1; i >= 0; i--) {
+        const el = document.getElementById(chapters[i].id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (probeY >= rect.top && probeY <= rect.bottom) {
+          setSurfaceTone(resolveToneFromKey(chapters[i].id));
+          return;
+        }
+      }
+      setSurfaceTone("paper");
+    };
+
+    const centerObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            intersecting.add(entry.target.id);
+            intersectingCenter.add(entry.target.id);
           } else {
-            intersecting.delete(entry.target.id);
+            intersectingCenter.delete(entry.target.id);
           }
         }
         pickActive();
@@ -70,100 +117,83 @@ export function ChapterRail() {
       }
     );
 
+    const bottomObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const key = entry.target.tagName === "FOOTER" ? "footer" : entry.target.id;
+          if (entry.isIntersecting) {
+            intersectingBottom.add(key);
+          } else {
+            intersectingBottom.delete(key);
+          }
+        }
+        pickBottomTone();
+      },
+      {
+        rootMargin: "-84% 0px -4% 0px",
+        threshold: 0,
+      }
+    );
+
     for (const section of sections) {
-      observer.observe(section);
+      centerObserver.observe(section);
+      bottomObserver.observe(section);
+    }
+    if (footerEl) {
+      bottomObserver.observe(footerEl);
     }
 
     pickActive();
+    pickBottomTone();
 
     return () => {
-      observer.disconnect();
+      centerObserver.disconnect();
+      bottomObserver.disconnect();
     };
   }, [chapters, pathname]);
 
   if (pathname !== "/") return null;
 
-  const handleJump = (id: ChapterMeta["id"]) => {
-    scrollTo(id === "opening" ? 0 : `#${id}`);
-    window.history.replaceState(null, "", `#${id}`);
-  };
+  const activeChapter =
+    chapters.find((ch) => ch.id === activeId) ?? chapters[0];
 
-  const isOnInk = activeId === "contact";
-  const isOnAccent = activeId === "services";
+  const textToneClass =
+    surfaceTone === "ink"
+      ? "text-[var(--bg-paper)]/75"
+      : surfaceTone === "accent"
+        ? "text-[var(--ink-on-accent)]/85"
+        : "text-[var(--ink-secondary)]";
+
+  const ruleToneClass =
+    surfaceTone === "ink"
+      ? "bg-[var(--bg-paper)]/30"
+      : surfaceTone === "accent"
+        ? "bg-[var(--ink-on-accent)]/35"
+        : "bg-[var(--border-ink)]";
 
   return (
-    <nav
-      aria-label="Chapter progress"
-      className="fixed top-1/2 right-4 z-30 hidden -translate-y-1/2 flex-col items-end gap-1.5 min-[1100px]:flex xl:right-6"
+    <aside
+      aria-label="Current chapter"
+      className="pointer-events-none fixed bottom-6 left-3 z-30 hidden xl:block"
     >
-      <ol className="flex flex-col items-end gap-1.5">
-        {chapters.map((chapter) => {
-          const isActive = activeId === chapter.id;
-
-          return (
-            <li key={chapter.id}>
-              <button
-                type="button"
-                onClick={() => handleJump(chapter.id)}
-                data-cursor="LINK"
-                aria-label={`Jump to Chapter ${chapter.no}: ${chapter.title}`}
-                aria-current={isActive ? "location" : undefined}
-                className="group flex cursor-pointer items-center gap-2.5 py-0.5 focus-visible:outline-offset-2"
-              >
-                {/* Hover / Focus Chapter Label Reveal */}
-                <span
-                  className={cn(
-                    "pointer-events-none translate-x-1.5 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100",
-                    isOnInk
-                      ? "bg-[var(--bg-paper)] text-[var(--ink-primary)]"
-                      : isOnAccent
-                        ? "bg-[#111111] text-[#F4F1EA]"
-                        : "border border-[var(--ink-primary)] bg-[var(--bg-panel)] text-[var(--ink-primary)]"
-                  )}
-                >
-                  {chapter.no} {chapter.title}
-                </span>
-
-                {/* Subtle Numbered Tick + Active Marker */}
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      "font-mono text-[10px] tabular-nums leading-none transition-colors duration-200",
-                      isActive
-                        ? isOnAccent
-                          ? "font-bold text-[#111111]"
-                          : "font-bold text-[var(--accent-vermilion)]"
-                        : isOnInk
-                          ? "text-[var(--bg-paper)]/55 group-hover:text-[var(--bg-paper)]"
-                          : isOnAccent
-                            ? "text-[var(--ink-on-accent)]/75 group-hover:text-[var(--ink-on-accent)]"
-                            : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
-                    )}
-                  >
-                    {chapter.no}
-                  </span>
-
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "block h-[1.5px] transition-all duration-200",
-                      isActive
-                        ? isOnAccent
-                          ? "w-5 bg-[#111111]"
-                          : "w-5 bg-[var(--accent-vermilion)]"
-                        : isOnInk
-                          ? "w-2.5 bg-[var(--bg-paper)]/35 group-hover:w-4 group-hover:bg-[var(--bg-paper)]"
-                          : isOnAccent
-                            ? "w-2.5 bg-[var(--ink-on-accent)]/45 group-hover:w-4 group-hover:bg-[var(--ink-on-accent)]"
-                            : "w-2.5 bg-[var(--border-ink)] group-hover:w-4 group-hover:bg-[var(--ink-primary)]"
-                    )}
-                  />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+      <span
+        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        className={cn(
+          "inline-flex items-center gap-3 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors duration-200 select-none",
+          textToneClass
+        )}
+      >
+        <span>
+          {activeChapter.no} / 08 — {activeChapter.title}
+        </span>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "inline-block h-8 w-px transition-colors duration-200",
+            ruleToneClass
+          )}
+        />
+      </span>
+    </aside>
   );
 }

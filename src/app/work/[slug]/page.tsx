@@ -76,7 +76,6 @@ export default async function WorkCaseStudyPage({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--ink-primary)] pb-4">
           <Link
             href="/#work"
-            data-cursor="LINK"
             className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] underline decoration-[var(--border-ink)] underline-offset-4 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -122,7 +121,6 @@ export default async function WorkCaseStudyPage({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-cursor="VISIT"
                 style={{
                   clipPath:
                     "polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
@@ -137,7 +135,6 @@ export default async function WorkCaseStudyPage({
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              data-cursor="VISIT"
               className="inline-flex items-center gap-2 border border-[var(--ink-primary)] bg-[var(--bg-panel)] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)]"
             >
               <span>GitHub Source</span>
@@ -276,7 +273,6 @@ export default async function WorkCaseStudyPage({
         >
           <Link
             href={`/work/${prevProject.slug}`}
-            data-cursor="OPEN"
             className="group inline-flex items-center gap-3 self-start font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
           >
             <ArrowLeft
@@ -290,7 +286,6 @@ export default async function WorkCaseStudyPage({
 
           <Link
             href={`/work/${nextProject.slug}`}
-            data-cursor="OPEN"
             className="group/next flex w-full max-w-full items-center justify-between gap-4 self-end border border-[var(--ink-primary)] bg-[var(--bg-panel)] p-4 transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] sm:w-auto sm:justify-start sm:gap-5"
           >
             {/* Mini 3D Next Volume Book Preview */}

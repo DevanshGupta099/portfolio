@@ -194,7 +194,7 @@
 }
 
 .receipt-card--serrated {
-  --receipt-tooth: 14px;
+  --receipt-tooth: 18px;
   position: relative;
   background-color: var(--bg-panel);
   border-top: 3px solid var(--ink-primary);
@@ -204,10 +204,10 @@
   padding-bottom: calc(1.75rem + var(--receipt-tooth) / 2);
   -webkit-mask-image:
     linear-gradient(#000, #000),
-    conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0);
+    conic-gradient(from 135deg at 50% 0%, #000 90deg, transparent 0);
   mask-image:
     linear-gradient(#000, #000),
-    conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0);
+    conic-gradient(from 135deg at 50% 0%, #000 90deg, transparent 0);
   -webkit-mask-size:
     100% calc(100% - var(--receipt-tooth) / 2),
     var(--receipt-tooth) calc(var(--receipt-tooth) / 2);
@@ -333,13 +333,7 @@ html[data-motion="off"] *::after {
 /* Sticky stacking deck spacing for Chapter 03 */
 .stack-layer-sticky {
   position: sticky;
-  top: calc(4.75rem + var(--stack-i, 0) * 1.25rem);
-}
-
-@media (min-width: 768px) {
-  .stack-layer-sticky {
-    top: calc(5.5rem + var(--stack-i, 0) * 1.75rem);
-  }
+  top: calc(4rem + var(--stack-i, 0) * 2.6rem);
 }
 
 @media (max-height: 620px) {
@@ -376,13 +370,10 @@ html[data-motion="off"] *::after {
 
 .shelf-book-3d {
   transform-style: preserve-3d;
-  transform: translate3d(
-      var(--book-shift-x, 0px),
-      var(--book-lift-y, 0px),
-      var(--book-z, 0px)
-    )
+  transform: translateX(var(--book-shift-x, 0px))
     rotateY(var(--book-ry, 0deg))
-    rotateZ(var(--book-rz, 0deg));
+    translateZ(var(--book-z, 0px))
+    rotateZ(var(--book-rz, 0px));
   transition:
     transform 340ms var(--ease-slam),
     filter 240ms ease;
@@ -390,10 +381,9 @@ html[data-motion="off"] *::after {
 
 .shelf-book-3d--pulled {
   z-index: 30;
-  --book-shift-x: -8px;
-  --book-lift-y: -12px;
-  --book-z: 36px;
-  --book-ry: -28deg;
+  --book-shift-x: 0px;
+  --book-ry: -35deg;
+  --book-z: 24px;
   --book-rz: 0deg;
 }
 
@@ -417,6 +407,20 @@ html[data-motion="off"] *::after {
     90deg,
     var(--ink-primary) 0%,
     var(--ink-primary) var(--f),
+    transparent var(--f),
+    transparent 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.ink-fill-sweep--dark {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.014em) rgba(244, 241, 234, 0.45);
+  background-image: linear-gradient(
+    90deg,
+    #F4F1EA 0%,
+    #F4F1EA var(--f),
     transparent var(--f),
     transparent 100%
   );

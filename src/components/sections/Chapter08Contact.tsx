@@ -112,67 +112,76 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
       id="contact"
       ref={sectionRef}
       aria-labelledby="contact-heading"
-      className="relative overflow-x-clip bg-[var(--ink-primary)] text-[var(--bg-paper)]"
+      className="relative overflow-x-clip bg-[#0A0A0A] text-[#F4F1EA]"
     >
-      {/* Subtle radial halftone corner accent */}
-      <div
-        aria-hidden="true"
-        className="halftone-screen pointer-events-none absolute -top-12 -right-12 h-80 w-80 text-[var(--bg-paper)]"
-        style={{
-          maskImage:
-            "radial-gradient(closest-side, #000 10%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(closest-side, #000 10%, transparent 100%)",
-        }}
-      />
+      {/* Full-Bleed Night-City & Crescent Moon Hero Header Banner */}
+      <div className="relative overflow-hidden">
+        <img
+          src="/art/contact-city.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55 select-none"
+        />
+        {/* Left-to-right and bottom dark gradient scrims (#0A0A0A) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/80 to-[#0A0A0A]/25"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/25 to-[#0A0A0A]/55"
+        />
 
-      <div className="mx-auto max-w-7xl px-5 pt-24 pb-16 sm:px-8 sm:pt-32 sm:pb-24 lg:px-12 lg:pt-36">
-        {/* Chapter Header */}
-        <header className="relative mb-12 sm:mb-16">
-          <span
-            aria-hidden="true"
-            className="font-display-manga pointer-events-none absolute -top-6 right-0 text-[7.5rem] leading-none text-transparent opacity-15 select-none sm:-top-8 sm:text-[13rem] lg:text-[17rem]"
-            style={{ WebkitTextStroke: "1.5px var(--bg-paper)" }}
-          >
-            08
-          </span>
-
-          <p className="font-label-mono flex flex-wrap items-baseline gap-2.5 text-[var(--bg-paper)]/70">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-28 pb-16 sm:px-8 sm:pt-36 sm:pb-20 lg:px-12 lg:pt-40">
+          <header className="relative">
             <span
-              lang="ja"
               aria-hidden="true"
-              className="font-kanji-stamp text-base text-[var(--accent-vermilion)]"
+              className="font-display-manga pointer-events-none absolute -top-8 right-0 text-[7.5rem] leading-none text-transparent opacity-25 select-none sm:-top-10 sm:text-[13rem] lg:text-[17rem]"
+              style={{ WebkitTextStroke: "1.5px #F4F1EA" }}
             >
-              {ch08.kanji}
+              08
             </span>
-            <span aria-hidden="true">//</span>
-            <span>
-              Chapter {ch08.no} — {ch08.title}
-            </span>
-          </p>
 
-          <h2
-            id="contact-heading"
-            className="font-display-manga mt-3 max-w-3xl text-5xl leading-[0.9] sm:text-7xl lg:text-8xl"
-          >
-            Next chapter:{" "}
-            <span className="text-[var(--accent-vermilion)]">
-              your project.
-            </span>
-          </h2>
-        </header>
+            <p className="font-label-mono flex flex-wrap items-baseline gap-2.5 text-[#F4F1EA]/75">
+              <span
+                lang="ja"
+                aria-hidden="true"
+                className="font-kanji-stamp text-base text-[var(--accent-vermilion)]"
+              >
+                {ch08.kanji}
+              </span>
+              <span aria-hidden="true">//</span>
+              <span>
+                Chapter {ch08.no} — {ch08.title}
+              </span>
+            </p>
 
-        {/* Main Contact Grid */}
+            <h2
+              id="contact-heading"
+              className="font-display mt-3 max-w-3xl text-5xl leading-[0.9] tracking-tight uppercase text-[#F4F1EA] sm:text-7xl lg:text-8xl"
+            >
+              Next chapter:{" "}
+              <span className="text-[var(--accent-vermilion)]">
+                your project.
+              </span>
+            </h2>
+          </header>
+        </div>
+      </div>
+
+      {/* Main 2-Column Contact Row & Social Links */}
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-2 pb-16 sm:px-8 sm:pb-24 lg:px-12">
         <div className="contact-reveal grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-4">
-            <p className="font-serif-quote text-2xl leading-snug text-[var(--bg-paper)]/90 sm:text-3xl">
-              Have a product, AI workflow, or engineering role to build together?
-              Tell me what you need and when it ships.
+            <p className="font-serif-quote text-2xl leading-snug text-[#F4F1EA]/90 sm:text-3xl">
+              Have something that needs building? Tell me what it is and when you
+              need it.
             </p>
           </div>
 
           <div className="lg:col-span-8">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)]/65">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F4F1EA]/65">
               Write to
             </p>
 
@@ -180,7 +189,7 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
               href={`mailto:${contact.email}`}
               data-cursor="WRITE"
               aria-label={`Email ${contact.email}`}
-              className="group/email font-display-manga mt-2 inline-block w-fit max-w-full break-words pt-2 text-[clamp(1.65rem,4.5vw,4.5rem)] leading-[1.08] text-[var(--bg-paper)] underline decoration-[var(--accent-vermilion)] decoration-[0.07em] underline-offset-[0.16em] transition-colors hover:text-[var(--accent-vermilion)]"
+              className="group/email font-display mt-2 inline-block w-fit max-w-full break-words pt-2 text-[clamp(1.65rem,4.5vw,4.5rem)] leading-[1.08] uppercase text-[#F4F1EA] underline decoration-[var(--accent-vermilion)] decoration-[3px] underline-offset-[0.16em] transition-colors hover:text-[var(--accent-vermilion)]"
             >
               <span aria-hidden="true" className="inline">
                 {emailUserChars.map((char, idx) => (
@@ -224,7 +233,7 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
                   clipPath:
                     "polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
                 }}
-                className="group inline-flex cursor-pointer items-center gap-2.5 bg-[var(--bg-paper)] px-6 py-3.5 pr-8 font-sans text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--accent-vermilion)] hover:text-[var(--ink-on-accent)]"
+                className="group inline-flex cursor-pointer items-center gap-2.5 bg-[#F4F1EA] px-6 py-3.5 pr-8 font-sans text-xs font-extrabold uppercase tracking-[0.12em] text-[#0A0A0A] transition-colors hover:bg-[var(--accent-vermilion)] hover:text-[var(--ink-on-accent)]"
               >
                 <span>Start a project</span>
                 <ArrowRight
@@ -236,7 +245,7 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex cursor-pointer items-center gap-2 border border-[var(--bg-paper)] px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--bg-paper)] transition-colors hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)]"
+                className="inline-flex cursor-pointer items-center gap-2 border border-[#F4F1EA] px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F4F1EA] transition-colors hover:bg-[#F4F1EA] hover:text-[#0A0A0A]"
               >
                 <span aria-live="polite" className="inline-flex items-center gap-2">
                   {copyStatus === "copied" ? (
@@ -259,15 +268,14 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
         </div>
 
         {/* External Social Links Row */}
-        <ul className="contact-reveal mt-16 grid grid-cols-1 border-t border-[var(--bg-paper)]/25 sm:grid-cols-3 sm:gap-6 sm:border-t-0">
+        <ul className="contact-reveal mt-16 grid grid-cols-1 border-t border-[#F4F1EA]/25 sm:grid-cols-3 sm:gap-6 sm:border-t-0">
           {socialLinks.map((item) => (
             <li key={item.label}>
               <a
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer me"
-                data-cursor="VISIT"
-                className="group flex flex-col justify-between gap-3 border-b border-[var(--bg-paper)]/25 px-3 py-5 transition-colors hover:bg-[var(--bg-paper)] hover:text-[var(--ink-primary)] sm:border-t sm:px-4"
+                className="group flex flex-col justify-between gap-3 border-b border-[#F4F1EA]/25 px-3 py-5 transition-colors hover:bg-[#F4F1EA] hover:text-[#0A0A0A] sm:border-t sm:px-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] opacity-65 group-hover:opacity-100">
@@ -278,7 +286,7 @@ export function Chapter08Contact({ onStartProject }: Chapter08ContactProps) {
                     aria-hidden="true"
                   />
                 </div>
-                <span className="font-display-manga break-all text-2xl leading-none sm:text-3xl">
+                <span className="font-display break-all text-2xl leading-none uppercase sm:text-3xl">
                   {item.handle}
                 </span>
               </a>
